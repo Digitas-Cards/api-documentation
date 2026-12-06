@@ -11,7 +11,8 @@ Use this when a client reports "we are not receiving notifications" or "we recei
 | Timeout | 30 s per attempt (test endpoint: 5 s) |
 | Retries | 3, at about 90 s, 180 s and 300 s |
 | Success | Client returns any 2xx |
-| Signing | None. Clients authenticate requests with a secret in the URL. |
+| Signing | HMAC-SHA256 per registration: `X-Digitas-Signature: v1=…` over `{timestamp}.{body}`, with `X-Digitas-Timestamp`, `X-Digitas-Event`, `X-Digitas-Webhook-Id` |
+| URLs | Must be `https://` when registered or tested |
 | Ordering | Not guaranteed; duplicates possible |
 
 !!! warning "Webhook logs don't show delivery results to clients"
@@ -42,7 +43,21 @@ Expected: retries, and the authorization and settlement are separate events. Tel
 Ordering is not guaranteed. Link by `auth_txn_id` → `transaction_id`.
 
 **"How do we verify the request came from Digitas?"**
-Requests are not signed. Recommend an HTTPS URL with a long random secret in the path, and checking important events against the API before acting.
+Every request is signed. Point them to [Verify a signature](../guides/webhooks.md#verify-a-signature).
+
+**"Where is our signing secret?"**
+It is returned by `POST /api/webhooks`. Calling it again for the same event returns the same secret. Operations cannot see or send it: never share a secret in chat or email.
+
+**"Signature verification fails."**
+Usual causes, in order:
+
+1. They verify a re-serialized JSON body instead of the raw bytes.
+2. They use the secret of a different event registration (each event has its own).
+3. They rotated the secret and have not deployed the new one.
+4. Their server clock is off by more than their timestamp tolerance.
 
 **"Which event is this?"**
-`TRANSACTION-INFO` and `3DS-AUTHENTICATION` bodies do not name the event. Recommend a separate URL per event.
+Read the `X-Digitas-Event` header.
+
+**"We can't register an `http://` URL."**
+Expected. Registration and test calls require `https://`.

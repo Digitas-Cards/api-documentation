@@ -12,7 +12,7 @@
 | `currency_code` | yes | Wallet currency, e.g. `USD` |
 | `bin` | depends | `product_code` from `GET /api/card-bins`. **Required for cardholder-verified products**; ignored for prepaid products. |
 | `kyc_submission_id` | depends | Approved KYC profile ID. Required when the product has `requires_kyc: true`; must be omitted otherwise. |
-| `card_email` | no | Email linked to the card (used for card notifications on some products). Defaults to your account email. |
+| `card_email` | depends | Email linked to the card. **Required for cardholder-verified products**; optional otherwise. |
 | `expdate` | no | `YYYY-MM-DD`. Between 31 days and 4 years from today. Not supported on prepaid products. Defaults to about one year. |
 
 ```bash
@@ -76,11 +76,6 @@ curl -X POST "$BASE_URL/api/cards" \
 !!! note "The first balance check ignores the fee"
     Step 3 checks only `amount` against your available balance; the issuance fee is checked afterwards. A request can therefore pass step 3 and still fail with a `402 Insufficient Wallet Balance…` message. Leave room for the fee.
 
-!!! note "A missing `bin` gives a misleading error"
-    On products that need a `bin`, leaving it out returns `The selected BIN is not assigned to this wallet.` rather than "bin is required". Always send `bin` except on prepaid products.
-
-!!! note "`card_email` defaults to your account email"
-    If you leave out `card_email` on products that use it, your business account's email is linked to the card instead, and card notifications go there.
 
 ## Errors
 
@@ -91,7 +86,9 @@ curl -X POST "$BASE_URL/api/cards" \
 | 403 | `Insufficient funds!` | Top up the wallet or lower `amount` |
 | 402 | `Insufficient Wallet Balance…` (several variants) | The amount plus the issuance fee exceeds the wallet balance |
 | 403 | `Only EUR or GBP cards can be created by using this service.` | Use EUR/GBP or another service |
-| 422 | `The selected BIN is not assigned to this wallet.` | Send a `bin` from `GET /api/card-bins` that belongs to this service — also returned when `bin` is missing |
+| 422 | `The bin field is required for this service.` | Send a `bin` from `GET /api/card-bins` |
+| 422 | `The card email field is required for this service.` | Send `card_email` |
+| 422 | `The selected BIN is not assigned to this wallet.` | Send a `bin` from `GET /api/card-bins` that belongs to this service |
 | 422 | `KYC profile is not required for the selected BIN.` | Remove `kyc_submission_id` |
 | 422 | `Select an approved KYC profile for this BIN.` | Send an approved profile ID |
 | 422 | `KYC profile card limit reached.` (in `errors.kyc_submission_id`) | Deactivate a card on that profile or use another profile |

@@ -181,7 +181,7 @@ sequenceDiagram
     participant Queue as Your job queue
 
     API->>Hook: POST JSON event (30 s timeout)
-    Hook->>Hook: Authenticate the request
+    Hook->>Hook: Verify X-Digitas-Signature
     Hook->>Queue: Store event, deduplicate
     Hook-->>API: 2xx immediately
     Queue->>Queue: Update balances, notify cardholder

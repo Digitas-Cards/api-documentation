@@ -407,8 +407,9 @@
                                         "example": "200"
                                     },
                                     "card_email": {
-                                        "description": "Card email. Available only for certain card issuing services.",
-                                        "type": "string"
+                                        "description": "Card email. Required for card issuing services that support KYC (422 'The card email field is required for this service.' when missing).",
+                                        "type": "string",
+                                        "format": "email"
                                     },
                                     "expdate": {
                                         "description": "Card expiration date. Available only for certain card issuing services. Must be more than 30 days and less than 4 years from today.",
@@ -417,7 +418,7 @@
                                         "example": "2027-12-31"
                                     },
                                     "bin": {
-                                        "description": "Product code from the `/api/card-bins` endpoint. Required for certain card issuing services.",
+                                        "description": "Product code from the `/api/card-bins` endpoint. Required for BIN-based card issuing services (422 'The bin field is required for this service.' when missing).",
                                         "type": "string"
                                     },
                                     "kyc_submission_id": {
@@ -433,7 +434,7 @@
                     }
                 },
                 "responses": {
-                    "201": {
+                    "200": {
                         "description": "Card created successfully",
                         "content": {
                             "application/json": {
@@ -483,63 +484,6 @@
                             }
                         }
                     },
-                    "400": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "statusCode": {
-                                            "type": "integer",
-                                            "example": 400
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Validation Error"
-                                        },
-                                        "data": {
-                                            "properties": {
-                                                "card_email": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string",
-                                                        "example": "The card_email field must be a valid email address."
-                                                    }
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "402": {
-                        "description": "Bad Request - Insufficient Wallet Balance",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "statusCode": {
-                                            "type": "integer",
-                                            "example": 400
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Insufficient Wallet Balance"
-                                        },
-                                        "data": {
-                                            "type": "string",
-                                            "example": null,
-                                            "nullable": true
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "Unauthenticated",
                         "content": {
@@ -557,7 +501,7 @@
                         }
                     },
                     "403": {
-                        "description": "Forbidden",
+                        "description": "Insufficient funds, card limit reached, or currency not supported by the service",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -568,7 +512,7 @@
                                         },
                                         "message": {
                                             "type": "string",
-                                            "example": "Only EUR or GBP cards can be created by using this service."
+                                            "example": "Insufficient funds!"
                                         },
                                         "data": {
                                             "type": "array",
@@ -577,6 +521,32 @@
                                         }
                                     },
                                     "type": "object"
+                                },
+                                "examples": {
+                                    "insufficient_funds": {
+                                        "summary": "Wallet balance minus holding balance is below the amount",
+                                        "value": {
+                                            "statusCode": 403,
+                                            "message": "Insufficient funds!",
+                                            "data": []
+                                        }
+                                    },
+                                    "card_limit": {
+                                        "summary": "Card limit reached",
+                                        "value": {
+                                            "statusCode": 403,
+                                            "message": "Card limit reached. Please upgrade your plan or delete existing cards.",
+                                            "data": []
+                                        }
+                                    },
+                                    "currency": {
+                                        "summary": "Currency not supported",
+                                        "value": {
+                                            "statusCode": 403,
+                                            "message": "Only EUR or GBP cards can be created by using this service.",
+                                            "data": []
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -635,6 +605,20 @@
                             "application/json": {
                                 "schema": {},
                                 "examples": {
+                                    "validation": {
+                                        "summary": "Request validation failed",
+                                        "value": {
+                                            "message": "The bin field is required for this service. (and 1 more error)",
+                                            "errors": {
+                                                "bin": [
+                                                    "The bin field is required for this service."
+                                                ],
+                                                "card_email": [
+                                                    "The card email field is required for this service."
+                                                ]
+                                            }
+                                        }
+                                    },
                                     "kyc_profile_required": {
                                         "summary": "KYC profile required",
                                         "value": {
@@ -726,24 +710,78 @@
                                                 "properties": {
                                                     "id": {
                                                         "type": "string",
+                                                        "format": "uuid",
                                                         "example": "0196d729-0d0f-717e-8dbd-48eafb908e0c"
                                                     },
                                                     "name": {
                                                         "type": "string",
-                                                        "example": "Saqib Testing"
+                                                        "example": "Marketing Card"
                                                     },
                                                     "card_no": {
-                                                        "type": "integer",
-                                                        "example": 9778
+                                                        "type": "string",
+                                                        "example": "525797******9778",
+                                                        "nullable": true
+                                                    },
+                                                    "product_code": {
+                                                        "type": "string",
+                                                        "example": "E0000001",
+                                                        "nullable": true
+                                                    },
+                                                    "card_email": {
+                                                        "type": "string",
+                                                        "example": "card@example.com",
+                                                        "nullable": true
+                                                    },
+                                                    "card_zone_number": {
+                                                        "type": "string",
+                                                        "example": "+44",
+                                                        "nullable": true
+                                                    },
+                                                    "card_phone_number": {
+                                                        "type": "string",
+                                                        "example": "7700900123",
+                                                        "nullable": true
                                                     },
                                                     "balance": {
                                                         "type": "number",
                                                         "format": "float",
                                                         "example": 0
                                                     },
+                                                    "used_amount": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 0,
+                                                        "nullable": true
+                                                    },
+                                                    "total_amount": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 0,
+                                                        "nullable": true
+                                                    },
+                                                    "settle_amount": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 0,
+                                                        "nullable": true
+                                                    },
                                                     "currency": {
                                                         "type": "string",
                                                         "example": "EUR"
+                                                    },
+                                                    "services_id": {
+                                                        "type": "string",
+                                                        "format": "uuid",
+                                                        "example": "01969ab7-1a8c-727a-8f3f-e7157bec1417"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "ACTIVATED",
+                                                            "DEACTIVATED",
+                                                            "FREEZED"
+                                                        ],
+                                                        "example": "ACTIVATED"
                                                     }
                                                 },
                                                 "type": "object"
@@ -772,7 +810,7 @@
                         }
                     },
                     "404": {
-                        "description": "Cards Not Found",
+                        "description": "No cards match the filters. Also returned when the user has no cards at all (the list is never empty on 200).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2090,9 +2128,39 @@
                                                     "type": "integer",
                                                     "example": 3
                                                 },
+                                                "document_urls": {
+                                                    "description": "API URLs for stored documents; storage paths are never returned",
+                                                    "type": "object"
+                                                },
                                                 "cards": {
+                                                    "description": "Cards issued against this profile (summary only)",
                                                     "type": "array",
                                                     "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string",
+                                                                "format": "uuid"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "product_code": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            },
+                                                            "currency": {
+                                                                "type": "string",
+                                                                "example": "USD"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "example": "ACTIVATED"
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            }
+                                                        },
                                                         "type": "object"
                                                     }
                                                 }
@@ -2159,7 +2227,7 @@
                     "KYC"
                 ],
                 "summary": "Download KYC document",
-                "description": "Downloads a stored KYC document for the authenticated user's profile. The document path parameter must be one of: id-front, id-back, selfie, proof-of-address.",
+                "description": "Downloads a stored KYC document for the authenticated user's profile. The document path parameter must be one of: id-front, id-back, selfie, proof-of-address, attachment.",
                 "operationId": "kyc-document-show",
                 "parameters": [
                     {
@@ -2183,7 +2251,8 @@
                                 "id-front",
                                 "id-back",
                                 "selfie",
-                                "proof-of-address"
+                                "proof-of-address",
+                                "attachment"
                             ],
                             "example": "id-front"
                         }
@@ -2257,7 +2326,7 @@
                     "KYC"
                 ],
                 "summary": "Submit KYC profile",
-                "description": "Submit a KYC profile. This endpoint is only available for Business Customer API users with KYC-enabled card issuing services. Clients may either upload documents directly as multipart files, or provide file IDs returned by the document upload endpoint. When using `/api/kyc/upload-document`, upload each file with the matching `document_type` before sending its file ID here. ID and selfie uploads must be image files: jpg, jpeg, png, bmp, gif, or webp. Proof of address may be an image or PDF. SVG files are not accepted. Maximum file size per document is 5120 KB / 5 MB. Country fields must be ISO 3166-1 alpha-2 strings such as PK or US. Phone fields must be split: area_code is the country calling code such as +92, and phone is local digits only without the country code or plus sign. Email must be unique for each KYC submission.",
+                "description": "Submit a KYC profile. This endpoint is only available for Business Customer API users with KYC-enabled card issuing services. Clients may either upload documents directly as multipart files, or provide file IDs returned by the document upload endpoint. When using `/api/kyc/upload-document`, upload each file with the matching `document_type` before sending its file ID here. Accepted ID types are 1=Identity Card, 2=Passport, 3=Driver's License, and 4=Residence Permit. The document must clearly show the holder's nationality, include a visible photograph, and remain valid. ID and selfie uploads must be image files: jpg, jpeg, png, bmp, gif, or webp. Proof of address may be an image or PDF and may be required when the submitted address cannot be verified. SVG files are not accepted. Maximum file size per document is 5120 KB / 5 MB. Country fields must be ISO 3166-1 alpha-2 strings such as PK or US. Phone fields must be split: area_code is the country calling code such as +92, and phone is local digits only without the country code or plus sign. Email must be unique for each KYC submission. source_of_fund, country_of_residence, living_country, street, and address are required.",
                 "operationId": "kyc-submit",
                 "requestBody": {
                     "required": true,
@@ -2272,13 +2341,16 @@
                                     "id_type",
                                     "id_number",
                                     "occupation",
+                                    "source_of_fund",
                                     "nationality",
                                     "country_of_residence",
+                                    "living_country",
                                     "email",
                                     "area_code",
                                     "phone",
                                     "city",
                                     "postal_code",
+                                    "street",
                                     "address"
                                 ],
                                 "properties": {
@@ -2308,10 +2380,13 @@
                                         "example": "1990-01-01"
                                     },
                                     "id_type": {
+                                        "description": "1=Identity Card, 2=Passport, 3=Driver's License, 4=Residence Permit.",
                                         "type": "integer",
                                         "enum": [
                                             1,
-                                            2
+                                            2,
+                                            3,
+                                            4
                                         ],
                                         "example": 2
                                     },
@@ -2325,6 +2400,23 @@
                                         "minimum": 1,
                                         "example": 9
                                     },
+                                    "source_of_fund": {
+                                        "description": "1=Salary / Employment Income; 2=Pension / Retirement Benefits; 3=Financial Support from Immediate Family; 4=Business Profits; 5=Income from Sole Proprietorship; 6=Proceeds from Personal Investments; 7=Dividends / Share Distributions; 8=Loan Proceeds; 9=Inheritance; 10=Donation / Gift.",
+                                        "type": "integer",
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7,
+                                            8,
+                                            9,
+                                            10
+                                        ],
+                                        "example": 1
+                                    },
                                     "nationality": {
                                         "description": "ISO 3166-1 alpha-2 nationality code.",
                                         "type": "string",
@@ -2335,6 +2427,14 @@
                                     },
                                     "country_of_residence": {
                                         "description": "ISO 3166-1 alpha-2 residence country code.",
+                                        "type": "string",
+                                        "maxLength": 2,
+                                        "minLength": 2,
+                                        "pattern": "^[A-Z]{2}$",
+                                        "example": "PK"
+                                    },
+                                    "living_country": {
+                                        "description": "ISO 3166-1 alpha-2 country where the customer lives.",
                                         "type": "string",
                                         "maxLength": 2,
                                         "minLength": 2,
@@ -2375,6 +2475,10 @@
                                         "type": "string",
                                         "example": "10001"
                                     },
+                                    "street": {
+                                        "type": "string",
+                                        "example": "1 Main Street"
+                                    },
                                     "address": {
                                         "type": "string",
                                         "example": "1 Main Street"
@@ -2414,7 +2518,7 @@
                                         "type": "string",
                                         "example": "KYCFLc1c0ebb320260331135909"
                                     },
-                                    "proof_of_address_file_id": {
+                                    "attachment_file_id": {
                                         "description": "File ID returned by /api/kyc/upload-document after uploading with document_type=proof_of_address.",
                                         "type": "string",
                                         "example": "KYCFLc1c0ebb320260331135910"
@@ -2463,7 +2567,67 @@
                                                     "type": "string",
                                                     "example": "KYCFLc1c0ebb320260331135907"
                                                 },
-                                                "proof_of_address_file_id": {
+                                                "id_back_file_id": {
+                                                    "type": "string",
+                                                    "example": "KYCFLc1c0ebb320260331135908",
+                                                    "nullable": true
+                                                },
+                                                "selfie_file_id": {
+                                                    "type": "string",
+                                                    "example": "KYCFLc1c0ebb320260331135909",
+                                                    "nullable": true
+                                                },
+                                                "id_type": {
+                                                    "type": "integer",
+                                                    "enum": [
+                                                        1,
+                                                        2,
+                                                        3,
+                                                        4
+                                                    ],
+                                                    "example": 2
+                                                },
+                                                "id_number": {
+                                                    "type": "string",
+                                                    "example": "P1234567"
+                                                },
+                                                "nationality": {
+                                                    "type": "string",
+                                                    "example": "PK"
+                                                },
+                                                "country_of_residence": {
+                                                    "type": "string",
+                                                    "example": "PK"
+                                                },
+                                                "living_country": {
+                                                    "type": "string",
+                                                    "example": "PK"
+                                                },
+                                                "occupation": {
+                                                    "type": "integer",
+                                                    "example": 9
+                                                },
+                                                "source_of_fund": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "city": {
+                                                    "type": "string",
+                                                    "example": "New York"
+                                                },
+                                                "postal_code": {
+                                                    "type": "string",
+                                                    "example": "10001"
+                                                },
+                                                "street": {
+                                                    "type": "string",
+                                                    "example": "1 Main Street"
+                                                },
+                                                "address": {
+                                                    "type": "string",
+                                                    "example": "1 Main Street"
+                                                },
+                                                "attachment_file_id": {
                                                     "type": "string",
                                                     "example": "KYCFLc1c0ebb320260331135910",
                                                     "nullable": true
@@ -2539,7 +2703,7 @@
                     "KYC"
                 ],
                 "summary": "Update KYC profile",
-                "description": "Update a rejected KYC profile. This endpoint is only available for Business Customer API users with KYC-enabled card issuing services. Clients may either upload replacement documents directly as multipart files, or provide file IDs returned by the document upload endpoint. When using `/api/kyc/upload-document`, upload each replacement file with the matching `document_type` before sending its file ID here. ID and selfie replacement uploads must be image files: jpg, jpeg, png, bmp, gif, or webp. Proof of address may be an image or PDF. SVG files are not accepted. Maximum file size per document is 5120 KB / 5 MB. Country fields must be ISO 3166-1 alpha-2 strings such as PK or US. Phone fields must be split: area_code is the country calling code such as +92, and phone is local digits only without the country code or plus sign. Email must be unique for each KYC submission.",
+                "description": "Update a rejected KYC profile. This endpoint is only available for Business Customer API users with KYC-enabled card issuing services. Clients may either upload replacement documents directly as multipart files, or provide file IDs returned by the document upload endpoint. When using `/api/kyc/upload-document`, upload each replacement file with the matching `document_type` before sending its file ID here. Accepted ID types are 1=Identity Card, 2=Passport, 3=Driver's License, and 4=Residence Permit. The document must clearly show the holder's nationality, include a visible photograph, and remain valid. ID and selfie replacement uploads must be image files: jpg, jpeg, png, bmp, gif, or webp. Proof of address may be an image or PDF and may be required when the submitted address cannot be verified. SVG files are not accepted. Maximum file size per document is 5120 KB / 5 MB. Country fields must be ISO 3166-1 alpha-2 strings such as PK or US. Phone fields must be split: area_code is the country calling code such as +92, and phone is local digits only without the country code or plus sign. Email must be unique for each KYC submission. source_of_fund, country_of_residence, living_country, street, and address are required.",
                 "operationId": "kyc-profile-update",
                 "parameters": [
                     {
@@ -2566,13 +2730,16 @@
                                     "id_type",
                                     "id_number",
                                     "occupation",
+                                    "source_of_fund",
                                     "nationality",
                                     "country_of_residence",
+                                    "living_country",
                                     "email",
                                     "area_code",
                                     "phone",
                                     "city",
                                     "postal_code",
+                                    "street",
                                     "address"
                                 ],
                                 "properties": {
@@ -2602,10 +2769,13 @@
                                         "example": "1990-01-01"
                                     },
                                     "id_type": {
+                                        "description": "1=Identity Card, 2=Passport, 3=Driver's License, 4=Residence Permit.",
                                         "type": "integer",
                                         "enum": [
                                             1,
-                                            2
+                                            2,
+                                            3,
+                                            4
                                         ],
                                         "example": 2
                                     },
@@ -2619,6 +2789,23 @@
                                         "minimum": 1,
                                         "example": 9
                                     },
+                                    "source_of_fund": {
+                                        "description": "1=Salary / Employment Income; 2=Pension / Retirement Benefits; 3=Financial Support from Immediate Family; 4=Business Profits; 5=Income from Sole Proprietorship; 6=Proceeds from Personal Investments; 7=Dividends / Share Distributions; 8=Loan Proceeds; 9=Inheritance; 10=Donation / Gift.",
+                                        "type": "integer",
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7,
+                                            8,
+                                            9,
+                                            10
+                                        ],
+                                        "example": 1
+                                    },
                                     "nationality": {
                                         "description": "ISO 3166-1 alpha-2 nationality code.",
                                         "type": "string",
@@ -2629,6 +2816,14 @@
                                     },
                                     "country_of_residence": {
                                         "description": "ISO 3166-1 alpha-2 residence country code.",
+                                        "type": "string",
+                                        "maxLength": 2,
+                                        "minLength": 2,
+                                        "pattern": "^[A-Z]{2}$",
+                                        "example": "PK"
+                                    },
+                                    "living_country": {
+                                        "description": "ISO 3166-1 alpha-2 country where the customer lives.",
                                         "type": "string",
                                         "maxLength": 2,
                                         "minLength": 2,
@@ -2669,6 +2864,10 @@
                                         "type": "string",
                                         "example": "10001"
                                     },
+                                    "street": {
+                                        "type": "string",
+                                        "example": "1 Main Street"
+                                    },
                                     "address": {
                                         "type": "string",
                                         "example": "1 Main Street"
@@ -2708,7 +2907,7 @@
                                         "type": "string",
                                         "example": "KYCFLc1c0ebb320260331135909"
                                     },
-                                    "proof_of_address_file_id": {
+                                    "attachment_file_id": {
                                         "description": "File ID returned by /api/kyc/upload-document after uploading with document_type=proof_of_address.",
                                         "type": "string",
                                         "example": "KYCFLc1c0ebb320260331135910"
@@ -2753,7 +2952,67 @@
                                                     "type": "string",
                                                     "example": "KYCFLc1c0ebb320260331135907"
                                                 },
-                                                "proof_of_address_file_id": {
+                                                "id_back_file_id": {
+                                                    "type": "string",
+                                                    "example": "KYCFLc1c0ebb320260331135908",
+                                                    "nullable": true
+                                                },
+                                                "selfie_file_id": {
+                                                    "type": "string",
+                                                    "example": "KYCFLc1c0ebb320260331135909",
+                                                    "nullable": true
+                                                },
+                                                "id_type": {
+                                                    "type": "integer",
+                                                    "enum": [
+                                                        1,
+                                                        2,
+                                                        3,
+                                                        4
+                                                    ],
+                                                    "example": 2
+                                                },
+                                                "id_number": {
+                                                    "type": "string",
+                                                    "example": "P1234567"
+                                                },
+                                                "nationality": {
+                                                    "type": "string",
+                                                    "example": "PK"
+                                                },
+                                                "country_of_residence": {
+                                                    "type": "string",
+                                                    "example": "PK"
+                                                },
+                                                "living_country": {
+                                                    "type": "string",
+                                                    "example": "PK"
+                                                },
+                                                "occupation": {
+                                                    "type": "integer",
+                                                    "example": 9
+                                                },
+                                                "source_of_fund": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "city": {
+                                                    "type": "string",
+                                                    "example": "New York"
+                                                },
+                                                "postal_code": {
+                                                    "type": "string",
+                                                    "example": "10001"
+                                                },
+                                                "street": {
+                                                    "type": "string",
+                                                    "example": "1 Main Street"
+                                                },
+                                                "address": {
+                                                    "type": "string",
+                                                    "example": "1 Main Street"
+                                                },
+                                                "attachment_file_id": {
                                                     "type": "string",
                                                     "example": "KYCFLc1c0ebb320260331135910",
                                                     "nullable": true
@@ -2784,7 +3043,7 @@
                         }
                     },
                     "403": {
-                        "description": "Only rejected KYC profiles can be edited",
+                        "description": "The KYC profile is not in an editable state",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2795,7 +3054,7 @@
                                         },
                                         "message": {
                                             "type": "string",
-                                            "example": "Only rejected KYC profiles can be edited."
+                                            "example": "This KYC profile cannot be edited."
                                         },
                                         "data": {
                                             "type": "array",
@@ -3646,7 +3905,7 @@
                                         },
                                         "message": {
                                             "type": "string",
-                                            "example": "List of Webhook"
+                                            "example": "List of services"
                                         },
                                         "data": {
                                             "type": "array",
@@ -3660,9 +3919,14 @@
                                                         "type": "string",
                                                         "example": "https://example.com"
                                                     },
-                                                    "type": {
+                                                    "event": {
                                                         "type": "string",
-                                                        "example": "APPROVAL"
+                                                        "enum": [
+                                                            "TRANSACTION-INFO",
+                                                            "3DS-AUTHENTICATION",
+                                                            "KYC-RESULT"
+                                                        ],
+                                                        "example": "TRANSACTION-INFO"
                                                     }
                                                 },
                                                 "type": "object"
@@ -3729,7 +3993,7 @@
                     "Webhook"
                 ],
                 "summary": "Register a new webhook",
-                "description": "Registers a new webhook to receive notifications for specific events such as TRANSACTION-INFO, 3DS-AUTHENTICATION, or KYC-RESULT. The provided URL must begin with https:// and must be accessible for event delivery. Authentication using a Bearer token is required.",
+                "description": "Registers (or updates the URL of) the webhook for one event: TRANSACTION-INFO, 3DS-AUTHENTICATION or KYC-RESULT. One webhook per event per user. The URL must use https://.\n     *\n     * Every delivery is signed. The response returns the webhook's `signing_secret` (`whsec_...`); calling this endpoint again returns the same secret unless `rotate_secret=true` is sent. Each delivery carries these headers:\n     *\n     * - `X-Digitas-Timestamp`: unix seconds when the delivery was signed\n     * - `X-Digitas-Signature`: `v1=` + hex HMAC-SHA256 of `{timestamp}.{raw request body}` keyed with the signing secret\n     * - `X-Digitas-Event`: the event name\n     * - `X-Digitas-Webhook-Id`: unique id per delivery attempt\n     *\n     * Verify by recomputing the HMAC over the raw body bytes, comparing in constant time, and rejecting timestamps older than 5 minutes. Retries are re-signed with a fresh timestamp.",
                 "operationId": "webhook",
                 "requestBody": {
                     "required": true,
@@ -3755,6 +4019,10 @@
                                             "3DS-AUTHENTICATION",
                                             "KYC-RESULT"
                                         ]
+                                    },
+                                    "rotate_secret": {
+                                        "description": "Set true to replace the signing secret of an existing webhook. The old secret stops working immediately.",
+                                        "type": "boolean"
                                     }
                                 },
                                 "type": "object"
@@ -3763,30 +4031,72 @@
                     }
                 },
                 "responses": {
-                    "201": {
-                        "description": "Webhook registered successfully"
-                    },
-                    "400": {
-                        "description": "Validation Error",
+                    "200": {
+                        "description": "Webhook registered",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "statusCode": {
-                                            "type": "integer",
-                                            "example": 400
-                                        },
                                         "message": {
                                             "type": "string",
-                                            "example": "Validation Error"
+                                            "example": "Webhook registered"
                                         },
                                         "data": {
                                             "properties": {
-                                                "field": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "users_id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "url": {
+                                                    "type": "string",
+                                                    "example": "https://example.com/webhooks/digitas"
+                                                },
+                                                "event": {
+                                                    "type": "string",
+                                                    "example": "3DS-AUTHENTICATION"
+                                                },
+                                                "signing_secret": {
+                                                    "type": "string",
+                                                    "example": "whsec_3f9c2b..."
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The url field must be a valid https URL."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "url": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "string",
-                                                        "example": "The field field must be a valid email address."
+                                                        "example": "The url field must be a valid https URL."
                                                     }
                                                 }
                                             },
@@ -3969,7 +4279,7 @@
                     "Webhook"
                 ],
                 "summary": "Test a webhook by sending a test payload",
-                "description": "This endpoint simulates sending a webhook to the provided 'request_url' using a test payload.\n     *\n     * The payload sent to the target URL depends on the selected event type and looks like this:\n     *\n     * - For `TRANSACTION-INFO`:\n     * ```json\n     * {\n     *   'id': 'string (UUID)',\n     *   'transaction_id': 'string',\n     *   'cards_id': 'string|null',\n     *   'amount': number,\n     *   'fee': number,\n     *   'including_fee': number,\n     *   'merchant_name': 'string|null',\n     *   'description': 'string',\n     *   'merchant_country': 'string|null',\n     *   'type': 'string',\n     *   'transaction_type': 'string',\n     *   'operation_type': 'string',\n     *   'decline_reason': 'string|null',\n     *   'created_at': 'string (date-time)',\n     *   'updated_at': 'string (date-time)'\n     * }\n     * ```\n     *\n     * - For `3DS-AUTHENTICATION`:\n     * ```json\n     * {\n     *   'user_name': 'string',\n     *   'verification_code': 'string',\n     *   'merchant_name': 'string',\n     *   'transaction_amount': number,\n     *   'transaction_currency': 'string',\n     *   'last4_digits': 'string'\n     * }\n     * ```\n     *\n     * - For `KYC-RESULT`:\n     * ```json\n     * {\n     *   'event': 'KYC-RESULT',\n     *   'kyc_submission_id': 'string (UUID)',\n     *   'cardholder_id': 'string',\n     *   'status': number,\n     *   'status_label': 'string',\n     *   'approved_at': 'string|null',\n     *   'rejected_at': 'string|null',\n     *   'reject_reasons': 'array|null'\n     * }\n     * ```\n     *\n     * The request method used is `POST`, and the payload is sent as a JSON body.\n     *     ",
+                "description": "This endpoint simulates sending a webhook to the provided 'request_url' using a test payload.\n     *\n     * The payload sent to the target URL depends on the selected event type and looks like this:\n     *\n     * - For `TRANSACTION-INFO`:\n     * ```json\n     * {\n     *   'id': 'string (UUID)',\n     *   'transaction_id': 'string',\n     *   'cards_id': 'string|null',\n     *   'amount': number,\n     *   'fee': number,\n     *   'including_fee': number,\n     *   'merchant_name': 'string|null',\n     *   'description': 'string',\n     *   'merchant_country': 'string|null',\n     *   'type': 'string',\n     *   'transaction_type': 'string',\n     *   'operation_type': 'string',\n     *   'decline_reason': 'string|null',\n     *   'created_at': 'string (date-time)',\n     *   'updated_at': 'string (date-time)'\n     * }\n     * ```\n     *\n     * - For `3DS-AUTHENTICATION`:\n     * ```json\n     * {\n     *   'user_name': 'string',\n     *   'verification_code': 'string',\n     *   'merchant_name': 'string',\n     *   'transaction_amount': number,\n     *   'transaction_currency': 'string',\n     *   'last4_digits': 'string'\n     * }\n     * ```\n     *\n     * - For `KYC-RESULT`:\n     * ```json\n     * {\n     *   'event': 'KYC-RESULT',\n     *   'kyc_submission_id': 'string (UUID)',\n     *   'cardholder_id': 'string',\n     *   'status': number,\n     *   'status_label': 'string',\n     *   'approved_at': 'string|null',\n     *   'rejected_at': 'string|null',\n     *   'reject_reasons': 'array|null'\n     * }\n     * ```\n     *\n     * The request method used is `POST`, and the payload is sent as a JSON body. `request_url` must use https://.\n     * If a webhook is registered for the selected event, the test delivery is signed with that webhook's secret\n     * (same `X-Digitas-*` headers as live deliveries); otherwise the signature header is omitted.\n     *     ",
                 "operationId": "test-webhook",
                 "requestBody": {
                     "required": true,
@@ -3984,6 +4294,7 @@
                                     "request_url": {
                                         "type": "string",
                                         "format": "url",
+                                        "pattern": "^https://.*",
                                         "example": "https://example.com/webhook"
                                     },
                                     "event": {
@@ -4048,7 +4359,7 @@
                     "Webhook"
                 ],
                 "summary": "Get webhook logs with filters",
-                "description": "Retrieves webhook logs for the authenticated user with optional filters for cards_id, date range, type and limit. If card_id is empty, returns all logs. Maximum 1000 records can be retrieved.",
+                "description": "Returns the payloads previously delivered to your registered webhooks, newest first, with optional filters for cards_id and date range. Each item is the exact payload body that was sent. Maximum 500 records per request.",
                 "operationId": "webhook-logs",
                 "parameters": [
                     {
@@ -4086,10 +4397,12 @@
                     {
                         "name": "top",
                         "in": "query",
-                        "description": "Number of records to return (default: 100, max: 1000)",
+                        "description": "Number of records to return (default: 100, max: 500)",
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "maximum": 500,
+                            "minimum": 1,
                             "example": 100
                         }
                     }
@@ -4107,7 +4420,7 @@
                                         },
                                         "message": {
                                             "type": "string",
-                                            "example": "Webhook logs retrieved successfully"
+                                            "example": "Webhook log payloads retrieved successfully"
                                         },
                                         "data": {
                                             "type": "array",

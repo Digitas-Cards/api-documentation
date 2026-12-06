@@ -71,7 +71,9 @@ curl -s -X POST "$BASE_URL/api/cards/load" \
 ```bash
 curl -s -X POST "$BASE_URL/api/webhooks" \
   -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" \
-  -d '{"url":"https://example.com/webhooks/digitas/tx/<random-secret>","event":"TRANSACTION-INFO"}'
+  -d '{"url":"https://example.com/webhooks/digitas","event":"TRANSACTION-INFO"}'
 ```
+
+Save `data.signing_secret` from the response and [verify the signature](../guides/webhooks.md#verify-a-signature) of every delivery.
 
 Next: read [Issuing cards](../guides/issuing-cards.md) for every rule and error, and [UI use cases](../ui/index.md) to design your screens.
