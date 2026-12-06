@@ -53,6 +53,9 @@ On `KYC-RESULT`:
 - `Rejected` → open the KYC form prefilled, with `reject_reasons` shown at the top.
 - `RejectedFinal` → show a "contact support" state.
 
+!!! warning "Webhooks can arrive out of order"
+    A settlement can arrive before its authorization, and the same event can arrive twice. Make every handler idempotent and order-independent, as described in [Webhooks](../guides/webhooks.md#delivery-behaviour).
+
 ## Fallback polling
 
 Webhooks are at-least-once but can be delayed by retries (up to about 10 minutes). When a user opens the card or transactions screen, refresh from `GET /api/transactions` through your backend so the screen is correct even if an event is late.

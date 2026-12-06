@@ -36,11 +36,21 @@ Pay a supplier directly from a card's available balance, without sharing card de
 }
 ```
 
-The payment uses the card's available balance; your wallet is not debited again. The card balance updates once the payment is reconciled (within about 15 minutes).
+!!! note "Funded from the card, not the wallet"
+    The payment uses the card's available balance; your wallet is not debited again. The card's `balance` in `GET /api/customer-cards` updates only once the payment is reconciled, usually within about 15 minutes — until then, it looks higher than the money actually left.
+
+!!! warning "Use exact amounts"
+    `amount` accepts at most 2 decimal places and is always in the **card's** currency. Convert supplier invoices in other currencies before submitting.
 
 ## Track a payment
 
-`GET /api/payments/{id}` returns the same shape. Statuses refresh about every 10 minutes.
+`GET /api/payments/{id}` returns the same shape.
+
+!!! note "Status updates are periodic"
+    Statuses are refreshed from the card issuer about every 10 minutes; calling this endpoint more often returns the same stored value. Poll every few minutes at most, and stop once the status is final.
+
+!!! warning "No webhook for payment status"
+    Supplier payments do not send webhooks. Store the payment `id` and poll until the status is final.
 
 | Status | Final | Meaning |
 |---|---|---|
@@ -48,6 +58,9 @@ The payment uses the card's available balance; your wallet is not debited again.
 | `SETTLED` | Yes | Paid |
 | `DECLINED`, `REJECTED` | Yes | Not paid — check supplier details |
 | `FAILED` | Yes | Could not be submitted |
+
+!!! danger "Payments cannot be cancelled through the API"
+    Once submitted, a payment cannot be recalled with the API. Confirm the supplier name, amount and execution date with the user before submitting.
 
 ## Errors
 

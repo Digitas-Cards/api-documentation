@@ -13,6 +13,9 @@ Lookups you need before issuing cards. They change rarely — cache them on your
 
 Pass `id` as `services_id` when issuing cards and uploading KYC documents.
 
+!!! note "Service names are descriptive only"
+    `name` is a human-readable label and can change. Store and compare services by `id`.
+
 ## Card products (BINs)
 
 `GET /api/card-bins` — card products assigned to your account.
@@ -36,6 +39,15 @@ Pass `id` as `services_id` when issuing cards and uploading KYC documents.
 | `recommended_usage` | Guidance on what merchants the product is suited for — show it in your product picker |
 | `requires_kyc` | `true` → issuing needs an approved `kyc_submission_id` |
 
+!!! warning "A product is tied to specific wallets"
+    A product listed here is assigned to particular wallets on your account. Issuing with a `product_code` that is not linked to the wallet for your chosen `services_id` and `currency_code` fails with `The selected BIN is not assigned to this wallet.` If you are unsure which wallet a product belongs to, ask Digitas.
+
+!!! note "`bin` is not a full card number range"
+    `bin` is for display (for example "Cards starting 539502"). Never use it to build or validate card numbers.
+
 ## Currencies
 
-`GET /api/currencies` → `data: [ { "currency_code": "USD" }, … ]` — all currencies the platform supports. Your wallets determine which you can actually use.
+`GET /api/currencies` → `data: [ { "currency_code": "USD" }, … ]`
+
+!!! warning "Not your usable currencies"
+    This lists every currency the platform knows, not the currencies enabled on your account. Build currency pickers from your wallets (`GET /api/wallets`) instead.

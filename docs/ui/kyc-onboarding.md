@@ -34,12 +34,18 @@ flowchart LR
 
 | UI control | API field | Notes |
 |---|---|---|
-| Email | `email` | **Max 29 characters** and unique per profile. Tell the user up front; a plus-address such as `jane+card1@co.com` can help when one person needs several profiles. |
+| Email | `email` | **Max 29 characters** and unique per profile. Tell the user up front. |
 | Phone (country-code + number widget) | `area_code`, `phone` | Use a phone input library (e.g. intl-tel-input). Send `area_code` as `+44` and `phone` as local digits without the country code or spaces. |
 | Country of residence | `country_of_residence` | alpha-2 |
 | Country currently living in | `living_country` | alpha-2; default to residence |
 | Street, Address, City, Postal code | `street`, `address`, `city`, `postal_code` | Required |
 | Province / state | `province` | Optional |
+
+!!! warning "Set `maxlength=29` on the email field"
+    Longer addresses are rejected only after the user has filled in the whole form. Enforce the limit in the input and explain it in helper text.
+
+!!! note "Keep the phone split client-side"
+    Store `area_code` and `phone` exactly as the user entered them in your own database. They may come back from the API as numbers without the `+` or leading zeros.
 
 ## Step 3 — Identity document
 
@@ -55,6 +61,9 @@ flowchart LR
 - Selfie camera capture → `selfie_file_id`.
 - Proof of address (utility bill, bank statement; image or PDF) → `attachment_file_id`.
 
+!!! tip "Help users take usable photos"
+    Show a frame overlay for ID capture, ask for all four corners to be visible, and warn about glare and blur before upload. Poor images are a common reason for rejection and cost a resubmission.
+
 **Upload as soon as each file is picked** (via your backend → `POST /api/kyc/upload-document`) and keep the `file_id`. This gives instant feedback on bad formats and makes the final submit fast. Client-side checks: max 5 MB; jpg, png, webp, gif, bmp; PDF only for proof of address.
 
 ## Step 5 — Review and submit
@@ -69,10 +78,16 @@ Show a summary, a consent checkbox, then submit (`POST /api/kyc/submit` with all
 | `422` provider rejected / unavailable | Show the message. Your backend should find the saved profile (`GET /api/kyc/profiles`) and offer **Try again**, which calls the update endpoint — never create a second profile. |
 | `422` profile limit reached | "We can't verify new cardholders right now. Please contact support." Alert your ops team. |
 
+!!! danger "Don't let users create duplicate profiles"
+    Every submission, including failed ones, uses one of your limited KYC profile slots. Disable the submit button after the first click, and route **Try again** to the update endpoint for the saved profile.
+
 ## Under review screen
 
 - Status pill: **Under review**. Explain that verification usually needs manual review.
 - Update automatically from the `KYC-RESULT` webhook ([Real-time updates](real-time-updates.md)).
+
+!!! note "Don't promise a turnaround time"
+    Review can be automatic or manual and timing varies. Avoid "you'll be verified in minutes" copy; say you will notify the user when it's done.
 
 | `status` | Screen |
 |---|---|

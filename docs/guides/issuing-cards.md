@@ -47,13 +47,22 @@ curl -X POST "$BASE_URL/api/cards" \
 }
 ```
 
-`card_no` is the last four digits. Store `id` — every other card call uses it. Card creation can take 10 seconds or more on some products; use a generous client timeout (60 s).
+`card_no` is the last four digits. Store `id` — every other card call uses it.
+
+!!! warning "Use a long timeout"
+    Card creation can take 10 seconds or more on some products. Use a client timeout of at least 60 seconds; a short timeout can leave you unsure whether the card was created.
+
+!!! note "`card_no` may lose leading zeros"
+    `card_no` can arrive as a number (`821` for `0821`). Pad it to 4 digits before display.
 
 ## What happens to your money
 
 - The wallet is debited by **`amount` + your card issuance fee** (a flat fee in wallet currency, set in your agreement).
 - The card starts with a balance of `amount`.
 - One `CARD LOAD` transaction is recorded ("Card Creation and Fee Deduction").
+
+!!! warning "The fee is not in the response"
+    The response shows the card balance only. Your wallet is reduced by the amount **plus** the issuance fee, so keep the fee from your agreement in your own configuration to show users the full cost before they confirm.
 
 ## Rules checked, in order
 
@@ -63,6 +72,15 @@ curl -X POST "$BASE_URL/api/cards" \
 4. **Currency** — prepaid products issue EUR or GBP only.
 5. **Product** — `bin` must be assigned to that wallet.
 6. **KYC** — if the product requires KYC, the profile must be yours, approved, and below its active card limit.
+
+!!! note "The first balance check ignores the fee"
+    Step 3 checks only `amount` against your available balance; the issuance fee is checked afterwards. A request can therefore pass step 3 and still fail with a `402 Insufficient Wallet Balance…` message. Leave room for the fee.
+
+!!! note "A missing `bin` gives a misleading error"
+    On products that need a `bin`, leaving it out returns `The selected BIN is not assigned to this wallet.` rather than "bin is required". Always send `bin` except on prepaid products.
+
+!!! note "`card_email` defaults to your account email"
+    If you leave out `card_email` on products that use it, your business account's email is linked to the card instead, and card notifications go there.
 
 ## Errors
 
@@ -82,4 +100,7 @@ curl -X POST "$BASE_URL/api/cards" \
 | 422 | `The selected card product does not support this wallet currency.` | Use the product's currency |
 | 422 | `The card provider rejected this request. Please check the details and try again.` | Check name/email/expiry; contact support if it persists |
 | 400 | `Failed to create card` | Retry later |
-| 500 | `An error occurred while creating the card. Please try again.` | **Check `GET /api/customer-cards` before retrying** to avoid a duplicate card |
+| 500 | `An error occurred while creating the card. Please try again.` | Check before retrying (see below) |
+
+!!! danger "Never blindly retry card creation"
+    A `5xx` or a timeout does not prove the card was not created or that your wallet was not debited. Before retrying, call `GET /api/customer-cards` (filter by `card_email` if you set one) and check your recent `GET /api/transactions` for the card creation debit. Retrying too early can create a second card and charge a second fee.

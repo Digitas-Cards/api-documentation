@@ -33,12 +33,24 @@ Register a person for a card so they can add it to Apple Pay or Google Pay. Each
 }
 ```
 
-With `WPP`, send the cardholder `provisioning_url` (one-time, expires). They open it on their phone to add the card to their wallet app.
+With `WPP`, send the cardholder `provisioning_url`. They open it on their phone to add the card to their wallet app.
+
+!!! warning "The provisioning link is single-use and expires"
+    Deliver `provisioning_url` straight to the cardholder and do not store or log it — anyone with the link before it is used could add the card to their own phone. If it expires (`provisioning_url_expires_at`) before the cardholder uses it, contact Digitas support for a new link.
+
+!!! warning "Email is permanent"
+    The mobile user's `email` cannot be changed after creation. Double-check it before submitting.
+
+!!! info "Access key and code are not stored"
+    `access_key` and `access_code` are passed to the card issuer and never stored by Digitas. If the cardholder forgets them, they cannot be recovered through Digitas.
 
 ## Read and update
 
 - `GET /api/cards/{id}/mobile-user` — `404 "No mobile card user exists for this card."` if none.
-- `PUT /api/cards/{id}/mobile-user` — `first_name`, `last_name`, `phone`, `delivery_method` (**all required**). Returns `"Mobile card user updated successfully"`.
+- `PUT /api/cards/{id}/mobile-user` — `first_name`, `last_name`, `phone`, `delivery_method`. Returns `"Mobile card user updated successfully"`.
+
+!!! note "Update replaces every field"
+    All four fields are required on update, even if only one changes. Read the current values with `GET` first and send them back with your change.
 
 ## Errors
 

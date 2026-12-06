@@ -2,6 +2,9 @@
 
 Find the message the client is seeing, then follow the action. Ask clients for the endpoint, the time (UTC), the card ID and the full response body.
 
+!!! warning "Never ask clients for credentials or card numbers"
+    Clients must not send passwords, tokens, full card numbers or CVVs in tickets or chats. Card ID and last 4 are enough to investigate. If a client shares a secret, ask them to rotate it.
+
 ## Login and tokens
 
 | Message | Cause | Action |
@@ -30,6 +33,9 @@ Find the message the client is seeing, then follow the action. Ask clients for t
 | `The card provider rejected this request…` | Issuer refused (data, limits, setup) | Check application logs for the redacted provider error |
 | `An error occurred while creating the card…` (500) | Provider or internal error | Check logs; confirm whether a card was created before the client retries |
 
+!!! danger "Check for a duplicate before telling a client to retry"
+    After a `500` on card creation, load, unload or payment, confirm in the admin panel whether the card or transaction exists before advising a retry. A blind retry can issue a second card or move funds twice.
+
 ## Card operations
 
 | Message | Cause | Action |
@@ -41,6 +47,9 @@ Find the message the client is seeing, then follow the action. Ask clients for t
 | `Another update to this card is in progress.` (409) | Concurrent operations on one card | Retry after a few seconds; client should serialise per card |
 | `The card must be active to make a payment.` | Card frozen or closed | Unfreeze |
 | Balance looks wrong | Pending authorizations, delayed sync | Check transactions; for cardholder-verified products use refresh-details |
+
+!!! note "Manual balance corrections are hidden from clients"
+    Admin balance adjustments are excluded from the client's `GET /api/transactions`. If you correct a balance manually, tell the client, or their reconciliation will not match.
 
 ## KYC
 

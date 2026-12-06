@@ -43,7 +43,8 @@ Card products differ in what they support. Digitas confirms the capabilities of 
 | Mobile wallet (Apple Pay / Google Pay) user | — | — | Yes |
 | 3-D Secure codes by webhook | Yes | — | — |
 
-Calling an operation a product does not support returns `403` with `"This action is not available for this card."` or `"This action is only available for cards from supported services."`
+!!! warning "The API does not tell you a product's capabilities"
+    `GET /api/card-bins` does not say which operations a product supports. Record the capabilities Digitas confirms for each `product_code` in your own configuration and use them to hide unsupported actions. Calling an unsupported operation returns `403` with `"This action is not available for this card."` or `"This action is only available for cards from supported services."`
 
 ## Limits set by Digitas
 
@@ -53,6 +54,12 @@ Calling an operation a product does not support returns `403` with `"This action
 | KYC profiles per business account | 0 until enabled | Your account manager |
 | Active cards per KYC profile | 3 | Your account manager |
 | Card issuance fee | Flat amount per card, in wallet currency | Your agreement |
+
+!!! warning "Deactivated cards still count toward your card limit"
+    The account card limit counts every card ever issued, including closed ones. Plan your limit with Digitas based on total cards over time, not cards in use.
+
+!!! note "Limits are not exposed by the API"
+    There is no endpoint that returns your remaining card or KYC profile allowance. You find out when a request fails with a limit message, so track usage on your side and agree limits with your account manager in advance.
 
 ## Environments and base URL
 

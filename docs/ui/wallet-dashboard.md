@@ -19,6 +19,9 @@
 | On cards | Total − wallet `balance` |
 
 - Show one tile per wallet. If an account has two wallets in the same currency (different services), label them by service name from `GET /api/services` (match `api_providers_id`).
+!!! warning "Card totals include closed and frozen cards"
+    Master balance adds up card balances of every status, including deactivated cards that still hold money. Label it "Held on cards" rather than "Available to spend".
+
 - **Top-up instructions:** wallets are funded by bank transfer to Digitas. Show the bank details from your agreement and the `wallet_no` as reference.
 - **Low balance alert:** let admins set a threshold per wallet; check it when your backend refreshes balances (e.g. after each `TRANSACTION-INFO` webhook or every 15 minutes).
 - Wallet activity: `GET /api/transactions?type=TOPUP` for top-ups, and `operation_type` filters for money in/out.

@@ -30,6 +30,9 @@
 | Fee line | Your issuance fee from your Digitas agreement (configure it in your app) |
 | Expiry | Hide for prepaid products. Otherwise allow 1 month – 4 years; default 12 months. |
 
+!!! warning "Capabilities and fees come from your configuration"
+    The API does not return product capabilities, your issuance fee or your remaining card allowance. Store them in your own configuration (agreed with Digitas) so the form can show the right fields and the full cost before submit.
+
 ## Client-side validation
 
 - Amount > 0 and amount + fee ≤ available.
@@ -48,4 +51,7 @@
 
 ## Bulk issuance (admin)
 
-Upload a CSV (name, amount, product, cardholder) → your backend queues one `POST /api/cards` per row sequentially → show per-row status. Never fire rows in parallel against the same KYC profile or wallet.
+Upload a CSV (name, amount, product, cardholder) → your backend queues one `POST /api/cards` per row sequentially → show per-row status.
+
+!!! warning "Run bulk issuance one card at a time"
+    Never send rows in parallel against the same KYC profile or wallet. Check the total (amounts + fees) against available balance and your remaining card allowance **before** starting, and make the job resumable: a failure halfway should not re-issue cards that already succeeded.

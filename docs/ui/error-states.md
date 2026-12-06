@@ -2,6 +2,9 @@
 
 Map API responses to user-friendly messages in your backend, and keep the original `message` in your logs for support.
 
+!!! warning "Don't show raw API messages to end users"
+    API messages are written for integrators and can mention internal concepts (BINs, services, wallets). Translate them into your product's language and keep the original for support tickets.
+
 ## Empty states
 
 | Situation | API behaviour | Show |

@@ -37,6 +37,12 @@ Profiles in `draft`, `provider_rejected` and `provider_unavailable` still count 
 
 `KYC profile limit reached. Contact admin.` means the client has used its allowance — including failed drafts. Before raising the limit, check for stuck `provider_rejected` / `provider_unavailable` profiles that the client should resubmit instead.
 
+!!! warning "Status 4 is final"
+    A profile in *Rejected – final* cannot be edited or resubmitted, by the client or by Digitas through the API. The cardholder needs a new profile with a new, unique email, which uses another allowance slot.
+
 ## Reviewing documents
 
 In the admin panel, open the client's KYC profiles to preview ID front/back, selfie and proof of address. Clients can download their own documents via `GET /api/kyc/profiles/{id}/documents/{document}`.
+
+!!! danger "Identity documents are personal data"
+    View documents only when needed for the case, never download them to personal devices, and do not attach them to tickets or chats.

@@ -44,6 +44,12 @@ Response `200`:
 
 `expires_in` is in seconds (60 minutes by default).
 
+!!! warning "Login is rate-limited to 5 per minute"
+    Logging in on every request will quickly lock your integration out with `429 Too Many Attempts.` Log in once, cache the token on your server and share it across workers.
+
+!!! note "`balances` is a snapshot"
+    The wallet list returned at login reflects balances at that moment. Call `GET /api/wallets` when you need current figures.
+
 ### Login errors
 
 | Status | Message | Meaning |
@@ -55,6 +61,12 @@ Response `200`:
 | 403 | `Your account is not active yet. Please contact support.` | Account not yet activated |
 | 429 | `Too Many Attempts.` | More than 5 logins in a minute |
 
+!!! note "Login validation errors use status 400"
+    Unlike other endpoints, which return `422` for invalid input, login returns `400 Validation Error` with the field errors in `data`.
+
+!!! info "Wrong role looks like a wrong password"
+    For security, a valid login for a user who is not enabled for API access returns the same `401 Provided Credentials are Wrong` as a bad password. If your credentials are correct and you still get this, ask Digitas to check that the user is set up as a business API user.
+
 ## Call the API
 
 ```bash
@@ -63,7 +75,7 @@ curl "$BASE_URL/api/wallets" \
   -H "Accept: application/json"
 ```
 
-!!! important "Always send `Accept: application/json`"
+!!! warning "Always send `Accept: application/json`"
     Without it, some validation errors are returned as a redirect instead of a JSON `422`.
 
 ## Refresh a token
@@ -80,14 +92,23 @@ curl "$BASE_URL/api/wallets" \
 
 Use the new token from then on; the old one stops working.
 
+!!! warning "Refresh once, then switch"
+    The first refresh invalidates the old token, so other workers that try to refresh with the same old token get a `401`. Refresh from a single place (for example a scheduled job or a lock) and share the new token.
+
+!!! note "Refresh window"
+    A token can be refreshed within 14 days of when it was **first issued**, not 14 days from the last refresh. After that, log in again.
+
 ## 401 responses
 
 | Message | What to do |
 |---|---|
 | `Token has expired.` | Refresh, or log in again |
 | `Token is invalid.` / `Token is missing or malformed.` | Check the `Authorization: Bearer …` header |
-| `Token is no longer valid.` | Your credentials or 2FA were reset by Digitas. Log in again with the current password. |
+| `Token is no longer valid.` | Your credentials or 2FA were reset. Log in again with the current password. |
 | `Unauthenticated.` | No token sent |
 | `Unable to refresh token.` | Log in again |
+
+!!! danger "Security resets revoke every token"
+    When Digitas resets your API user's password or two-factor authentication — for example after a suspected compromise — **all existing tokens stop working immediately** with `401 Token is no longer valid.`, and refreshing them also fails. Your integration must log in again with the new password. Make sure your on-call team knows how to update the stored credentials.
 
 **Recommended token logic:** cache one token for your whole backend, refresh it a few minutes before `expires_in` elapses, and on any `401` log in once and retry the request once.

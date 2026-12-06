@@ -14,7 +14,13 @@
 | `per_page` | 1–50 (default 50) |
 | `page` | 1–10 |
 
-Results are newest first. **At most 500 records (10 pages × 50) are reachable per filter set** — to go further back, narrow the date range and page again. Without dates, all history is searched.
+Results are newest first.
+
+!!! warning "At most 500 records per query"
+    Only 10 pages of 50 can be read for one set of filters; `page=11` returns `422`. To read further back, split the period into smaller date ranges (for example one week or month at a time) and page through each.
+
+!!! tip "Always send a date range"
+    Without `start_date`, all history is searched. Sending a range keeps responses fast and lets you reach older records within the 500-row limit.
 
 ```bash
 curl "$BASE_URL/api/transactions?cards_id=5c0e2b8a-…&start_date=2026-11-01%2000:00:00&end_date=2026-11-30%2023:59:59&page=1" \
@@ -58,7 +64,13 @@ curl "$BASE_URL/api/transactions?cards_id=5c0e2b8a-…&start_date=2026-11-01%200
 }
 ```
 
-Use `meta.has_more_pages` to decide whether to show "Load more". There is no total count.
+Use `meta.has_more_pages` to decide whether to show "Load more".
+
+!!! note "No total count"
+    The response does not include the total number of transactions or pages. Do not design UIs with "page 3 of 12" or a total row count.
+
+!!! note "New rows shift pages"
+    New transactions appear at the top while you page, which can push an item from page 1 onto page 2. De-duplicate by `id` when combining pages.
 
 ## Reading a transaction
 
@@ -74,10 +86,20 @@ Common `transaction_type` values: `CARD LOAD`, `CARD UNLOAD`, `ACCOUNT_TOPUP`, `
 
 Common `status` values: `APPROVED`, `DECLINED`, `PENDING`, `COMPLETED`, `REVERSED`, `FAILED`.
 
-`fee_details` is a JSON-encoded **string** — decode it. Fee types include `TRANSACTION_FEE`, `FOREX_FEE`, `SETTLEMENT_FEE` and `DECLINE_FEE`.
+!!! warning "`fee_details` is a string"
+    `fee_details` is JSON encoded inside a string (or `null`) — decode it before use. Fee types include `TRANSACTION_FEE`, `FOREX_FEE`, `SETTLEMENT_FEE` and `DECLINE_FEE`.
+
+!!! note "Value lists are not exhaustive"
+    `transaction_type` and `status` can contain values passed through from card networks that are not listed here. Show unknown values as-is rather than failing.
+
+!!! note "Optional fields"
+    `mcc`, `pending_amount` and the card balance fields are filled only for card transactions on some products. Expect `null`.
 
 !!! tip "No double counting"
     Once a purchase settles, its authorization row is hidden from this endpoint, so each purchase appears once. Pending and declined authorizations without a settlement are still listed.
+
+!!! warning "Rows can disappear between calls"
+    Because settled authorizations are hidden, a "pending" row you saw earlier can vanish and be replaced by a settlement row with a different `id`. Link them with `authorization_id` rather than expecting the original row to change status.
 
 ## Errors
 

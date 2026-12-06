@@ -2,6 +2,10 @@
 
 Issue and fund your first card in five calls. You need API credentials and a funded wallet.
 
+!!! info "Before you start"
+    - Your wallet must be funded. Wallet top-ups are made by bank transfer to Digitas, not through the API.
+    - Use a test environment and low amounts for your first run — every card you issue counts toward your account card limit, even after you close it.
+
 ## 1. Log in
 
 ```bash
@@ -50,6 +54,9 @@ curl -s -X POST "$BASE_URL/api/cards" \
 ```
 
 The wallet is debited by `amount` plus your card issuance fee.
+
+!!! note "Card creation can be slow"
+    Issuing can take 10 seconds or more on some products. Use a client timeout of at least 60 seconds, and if it times out, check `GET /api/customer-cards` before trying again so you do not create a duplicate card.
 
 ## 4. Top up the card
 

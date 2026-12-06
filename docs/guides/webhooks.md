@@ -56,8 +56,11 @@ Response `200`:
 }
 ```
 
-!!! note
+!!! note "Different response shape"
     This response does not include `statusCode`. Rely on the HTTP status.
+
+!!! warning "One URL per event"
+    Registering an event that is already registered **replaces** its URL straight away. If you run several environments or systems, they cannot each register their own URL for the same event on the same Digitas account — fan the events out from one receiver instead.
 
 ## List and delete webhooks
 
@@ -73,7 +76,10 @@ Response `200`:
 }
 ```
 
-`DELETE /api/webhooks/{id}` removes one. It returns `200 "Webhook deleted successfully"`, or `404 "Webhook not found"` if the ID is not yours. Deliveries that are still waiting to be retried are dropped when you delete a webhook.
+`DELETE /api/webhooks/{id}` removes one. It returns `200 "Webhook deleted successfully"`, or `404 "Webhook not found"` if the ID is not yours.
+
+!!! warning "Deleting or changing a webhook affects pending retries"
+    Retries are sent to the URL registered **at the time of the retry**. Deleting a webhook drops any deliveries still waiting to be retried, and changing the URL sends them to the new URL.
 
 ## Send a test event
 
@@ -94,7 +100,11 @@ Response `200`:
 
 - `data.status` is `ok` when your endpoint returned 2xx, otherwise `failed`. The API call itself still returns `200`.
 - The test waits only **5 seconds** for your endpoint. If it cannot connect at all, you get `417 "An internal error occurred. Please try again later."`
-- Test payloads are samples and differ slightly from live payloads (see below). Build your parser against the live shapes.
+!!! warning "Test payloads differ from live ones"
+    Test events are fixed samples. For example, the `TRANSACTION-INFO` sample includes `including_fee` and uses `type: SALE`, which live events never do, and the 3DS sample has no `cards_id`. Build your parser against the [live payloads](#payloads) below and use the test only to check connectivity.
+
+!!! note "Tests are not logged or retried"
+    Test sends are one-off: they are not retried and do not appear in [delivery logs](#delivery-logs).
 
 ## Delivery behaviour
 
@@ -106,6 +116,12 @@ Response `200`:
 | Retries | 3 retries after the first attempt, about 90 s, 180 s and 300 s apart |
 | Ordering | **Not guaranteed.** A settlement can arrive before its authorization. |
 | Guarantee | At-least-once. The same payload can arrive more than once. |
+
+!!! danger "Failed events are not re-sent after the last retry"
+    After the 4th failed attempt (about 10 minutes), the event is dropped and there is no redelivery endpoint. Recover missed events from [delivery logs](#delivery-logs) or by re-reading `GET /api/transactions` and `GET /api/kyc/profiles`. Monitor your receiver's availability.
+
+!!! warning "Respond within 30 seconds"
+    Slow receivers cause timeouts, which count as failures and trigger duplicate deliveries. Acknowledge first, process later.
 
 **Recommended receiver pattern:** check the URL secret, store the raw body, return `200` immediately, then process it asynchronously. Make the processing idempotent:
 
@@ -197,7 +213,10 @@ A cancelled authorization arrives as `transaction_type: "Reversal"` with `operat
 }
 ```
 
-Show `verification_code` to the cardholder (for example as a push notification) so they can complete checkout. Codes are short-lived.
+Show `verification_code` to the cardholder (for example as a push notification) so they can complete checkout.
+
+!!! warning "Codes are time-sensitive and only sent for some products"
+    The code expires quickly, and a delivery delayed by retries may arrive too late — respond to the webhook fast and push it immediately. 3-D Secure codes are only sent by webhook for prepaid products.
 
 ### KYC-RESULT
 
@@ -223,7 +242,11 @@ Show `verification_code` to the cardholder (for example as a push notification) 
 | 4 | `RejectedFinal` | Cannot be resubmitted. Contact Digitas support. |
 | 5, 6 | `AccountOpening`, `AccountOpeningAlt` | Account being opened — wait |
 
-`status_label` is a code, not display text. Map it to your own wording.
+!!! note "`status_label` is a code"
+    Values such as `PendingReview` are identifiers, not display text. Map `status` to your own wording.
+
+!!! note "Sent for every profile change"
+    You can receive several `KYC-RESULT` events for one profile (for example Pending review, then Approved). Because delivery order is not guaranteed, confirm the current state with `GET /api/kyc/profiles/{id}` before acting on a status change.
 
 ## Delivery logs
 
@@ -243,4 +266,8 @@ Show `verification_code` to the cardholder (for example as a push notification) 
 }
 ```
 
-Each delivery attempt is logged, so a payload that was retried appears once per attempt. De-duplicate as described above.
+!!! warning "Logs contain payloads only"
+    Entries show the payload sent, not whether delivery succeeded, the attempt number or your server's response. A retried payload appears once per attempt, so de-duplicate as described above. Contact Digitas support for delivery outcomes.
+
+!!! note "Filtering"
+    `cards_id` filtering works for card events only. Dates use the time the event was sent, in UTC.

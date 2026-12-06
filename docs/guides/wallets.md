@@ -2,7 +2,8 @@
 
 Wallets hold your funds per currency and per service. Cards are funded from the wallet they were issued on, and unloads return funds to that same wallet.
 
-You top up wallets by bank transfer to Digitas; top-ups appear as `TOPUP` transactions.
+!!! info "Wallet top-ups are not available through the API"
+    You fund wallets by bank transfer to Digitas. Top-ups appear as `TOPUP` transactions once Digitas has credited them, which is not instant — allow for bank processing time when planning card issuance.
 
 ## List wallets
 
@@ -35,6 +36,12 @@ You top up wallets by bank transfer to Digitas; top-ups appear as `TOPUP` transa
 | `api_providers_id` | The service (`services_id`) this wallet belongs to |
 
 An account with no wallets returns `200` with an empty array.
+
+!!! warning "Use available balance, not `balance`"
+    Card issuance and loads are checked against `balance − holding_balance`. Showing `balance` alone can make users think they have more to spend than they do.
+
+!!! note "Several wallets can share a currency"
+    You can hold more than one wallet in the same currency when you have several services. Always pick a wallet by both `currency_code` and `api_providers_id`, never by currency alone.
 
 ## Master balance
 

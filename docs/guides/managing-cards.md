@@ -33,8 +33,14 @@
 }
 ```
 
-!!! note
-    No matching cards returns **`404 "Cards not found"`**, not an empty list. Treat it as "no cards" in your UI. The list is not paginated.
+!!! warning "No cards is a 404"
+    When nothing matches, the endpoint returns **`404 "Cards not found"`**, not `200` with an empty list. Treat this as "no cards" in your UI, not as an error.
+
+!!! note "Not paginated"
+    All matching cards are returned in one response. With many cards, filter by `status` or `card_email`, and cache the list on your side.
+
+!!! note "`balance` may lag behind the issuer"
+    Card balances are updated from transaction events and can briefly trail the card issuer's own figures, especially while authorizations are pending. On cardholder-verified products, use [refresh card details](#refresh-card-details-cardholder-verified-products) for an up-to-date reading.
 
 Card statuses:
 
@@ -49,7 +55,16 @@ Card statuses:
 - `GET /api/cards/freeze/{id}` → `data: { "cards_id": "…", "status": "FREEZED" }`
 - `GET /api/cards/activate/{id}` → `data: { "cards_id": "…", "status": "ACTIVATED" }`
 
-Frozen cards decline new purchases; the balance stays on the card. Some products answer `"Card is already active"` when activating an active card.
+Frozen cards decline new purchases; the balance stays on the card.
+
+!!! danger "These are GET requests that change the card"
+    Freeze and activate use `GET` but change the card's state. Never call them from link previews, prefetching, crawlers or retry-on-GET middleware, and require an explicit user action (button + confirmation) in your UI.
+
+!!! note "Already-active cards"
+    Activating a card that is already active may return `200` with `"Card is already active"` and `data: null` on some products. Treat it as success.
+
+!!! warning "Frozen does not mean closed"
+    Freezing does not cancel recurring payments already authorized, and refunds can still arrive. To retire a card, unload its balance first and ask Digitas to deactivate it.
 
 ## Show card number and CVV
 
@@ -86,7 +101,8 @@ Frozen cards decline new purchases; the balance stays on the card. Some products
   "data": { "cards_id": "…", "cvv": "731", "expiry_date": "2028-12" } }
 ```
 
-Ask the cardholder to confirm before calling it — subscriptions saved with the old CVV may fail.
+!!! warning "The old CVV stops working immediately"
+    Subscriptions and saved checkouts that use the old CVV may start failing. Ask the cardholder to confirm, and show the new CVV once — it cannot be read again later; regenerating is the only way to get a CVV on these products.
 
 ## Update card email or phone (cardholder-verified products)
 
@@ -96,6 +112,9 @@ Ask the cardholder to confirm before calling it — subscriptions saved with the
 | `POST /api/cards/update-phone` | `cards_id`, `zone_number` (starts with `+`), `phone_number` (digits) |
 
 Success messages: `"Card email updated successfully"`, `"Card phone updated successfully"`.
+
+!!! note "Phone format differs from KYC"
+    Here `zone_number` is the country code **with** `+` (for example `+44`) and `phone_number` is digits only. Validate both before sending.
 
 ## Refresh card details (cardholder-verified products)
 
@@ -108,6 +127,9 @@ Success messages: `"Card email updated successfully"`, `"Card phone updated succ
 ```
 
 Use it when a card's balance looks out of date.
+
+!!! note "Business API users only"
+    This endpoint returns `403 This action is only available for business customers.` for any other user type.
 
 ## Errors
 

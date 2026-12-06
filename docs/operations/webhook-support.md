@@ -14,6 +14,9 @@ Use this when a client reports "we are not receiving notifications" or "we recei
 | Signing | None. Clients authenticate requests with a secret in the URL. |
 | Ordering | Not guaranteed; duplicates possible |
 
+!!! warning "Webhook logs don't show delivery results to clients"
+    Clients see only the payloads in `GET /api/webhook-logs`, not whether delivery succeeded. Check `client_response` in the `webhook_logs` table for the actual outcome before replying.
+
 ## Triage steps
 
 1. **Is a webhook registered?** Ask the client to call `GET /api/webhooks`, or check the client's webhooks in the admin. The event they expect must be listed with the correct URL.
@@ -26,6 +29,9 @@ Use this when a client reports "we are not receiving notifications" or "we recei
     - Connection refused / DNS → URL wrong or endpoint not public.
 5. **Ask them to run a test:** `POST /api/webhooks/test` with their URL. `data.status = failed` plus `response_status` tells you what their server returned.
 6. **After all retries fail** the event is not re-sent automatically. The client can recover it from `GET /api/webhook-logs` or by re-reading `GET /api/transactions`.
+
+!!! danger "There is no manual redelivery"
+    Operations cannot re-send a failed webhook. Don't promise a client that missed events will be delivered again — point them to the logs and API instead.
 
 ## Common client questions
 

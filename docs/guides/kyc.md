@@ -54,6 +54,12 @@ Map the returned `file_id` to the submit field:
 | `selfie` | `selfie_file_id` |
 | `proof_of_address` | `attachment_file_id` |
 
+!!! warning "The document type is not stored with the file ID"
+    Nothing checks that a file ID uploaded as `selfie` is sent as `selfie_file_id`. Keep track of which `file_id` belongs to which document on your side; sending one in the wrong field leads to a rejection during review.
+
+!!! note "File IDs are reusable but tied to your account"
+    A `file_id` can be reused on a later submission or resubmission by the same business account — useful when only one document needs replacing. File IDs from another account are rejected.
+
 | Status | Message |
 |---|---|
 | 403 | `This action is only available for cards from supported services.` |
@@ -61,6 +67,7 @@ Map the returned `file_id` to the submit field:
 | 422 | `The selected BIN is not assigned to this wallet.` |
 | 422 | `The selected document type does not allow this file format.` |
 | 422 | `The KYC provider did not return a document file ID.` |
+| 500 | The KYC provider could not be reached. Retry the upload later. |
 
 ## Submit a profile
 
@@ -90,6 +97,18 @@ Map the returned `file_id` to the submit field:
 | `proof_of_address` / `attachment_file_id` | no | Image or PDF |
 
 If you send both a file and its `*_file_id`, the file wins. File IDs must come from uploads made by your own account.
+
+!!! warning "Email: unique and 29 characters at most"
+    Each KYC profile needs an email address that has never been used for another KYC submission, and it must be **29 characters or fewer**. Many corporate addresses are longer — check this before your users fill in the rest of the form.
+
+!!! warning "Countries must be ISO alpha-2 codes"
+    `nationality`, `country_of_residence` and `living_country` accept two-letter codes only (`GB`, not `GBR`, `United Kingdom` or a numeric ID).
+
+!!! note "How the phone number is submitted"
+    Send `area_code` (for example `+44`) and `phone` (local digits) separately. When `living_country` is a country Digitas has a dialling code for, that country's code is used for verification instead of `area_code`, and any leading country digits or zeros are removed from `phone`. Your stored values are kept exactly as sent. Make sure the phone number belongs to the country in `living_country`.
+
+!!! tip "Names must match the ID document"
+    `first_name` and `last_name` allow only Latin letters, spaces, apostrophes and hyphens. Ask users to enter their name exactly as on the document; transliterate other scripts before submitting. Name mismatches are a common reason for rejection.
 
 ??? note "Occupation codes"
     | Code | Occupation |
@@ -142,7 +161,13 @@ Success `200` — `"KYC profile submitted successfully."` with the profile in `d
 
 - `GET /api/kyc/profiles` — all profiles, newest first, each with `active_cards_count`.
 - `GET /api/kyc/profiles/{id}` — one profile with its linked cards. `404 "KYC profile not found."` if it is not yours.
-- `GET /api/kyc/profiles/{id}/documents/{document}` — downloads a stored document (`id-front`, `id-back`, `selfie`, `proof-of-address`). Returns the file, not JSON. The `document_urls` object on a profile lists the available links.
+- `GET /api/kyc/profiles/{id}/documents/{document}` — downloads a stored document (`id-front`, `id-back`, `selfie`, `proof-of-address`). The `document_urls` object on a profile lists the available links.
+
+!!! note "Document downloads return the file, not JSON"
+    A successful response is the raw image or PDF with its own `Content-Type`. Only errors (`404 KYC document not found.`) use the JSON envelope. Like every other endpoint, the download requires your Bearer token, so `document_urls` links cannot be used directly in an `<img>` tag — proxy them through your backend.
+
+!!! warning "Personal data in responses"
+    Profile responses contain identity data. Do not log full response bodies, and show profiles only to staff who need them.
 
 Key profile fields:
 
@@ -166,11 +191,20 @@ Key profile fields:
 | 4 | Rejected – final | No | No |
 | 5, 6 | Account opening in progress | No | No |
 
+!!! note "Phone and postal codes may come back as numbers"
+    `area_code`, `phone` and `postal_code` can be returned as JSON numbers, losing the `+` and leading zeros. Keep the values you submitted rather than re-reading them from the API. See [Numbers in responses](../getting-started/responses-and-errors.md#numbers-in-responses).
+
 ## Update and resubmit
 
 `POST /api/kyc/profiles/{id}/update` — same fields as submit, but every document is optional; omitted documents keep their existing files.
 
 Allowed when the profile has not been accepted yet (`draft`, `provider_rejected`, `provider_unavailable`) or was rejected with `status` 2.
+
+!!! warning "Approved and in-review profiles cannot be changed"
+    Once a profile is submitted and approved or under review, you cannot edit it — for example to update an address. Create a new profile instead (this uses another slot of your KYC profile allowance).
+
+!!! note "Field changes are saved even if resubmission fails"
+    If the update fails at the KYC provider, the corrected fields are still saved on the profile. Fix any remaining problem and call update again; you do not need to resend unchanged documents.
 
 | Status | Message |
 |---|---|

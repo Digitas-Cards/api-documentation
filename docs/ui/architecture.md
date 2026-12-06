@@ -27,6 +27,9 @@ Your backend:
     - Pass a card ID from the client straight through to Digitas without checking ownership.
     - Store or log full card numbers (PAN) or CVV on your servers. Use the card image endpoint (see [Card management](card-management.md)) to display them.
 
+!!! warning "The API does not separate your users"
+    Every card, wallet and KYC profile on your business account is reachable with one token. The ownership checks in step 3 are entirely your responsibility — test them as carefully as login.
+
 ## Token handling on your backend
 
 - Log in once with `POST /api/login` and cache the token in server memory or a secrets store.

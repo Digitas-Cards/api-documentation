@@ -38,6 +38,12 @@
 
 Hide buttons the card's product does not support (see [capabilities](../getting-started/overview.md#card-product-capabilities)) rather than letting users hit a 403.
 
+!!! danger "Showing card details is a PCI-sensitive action"
+    Require a fresh authentication step, show the number only to the cardholder or an authorised admin, never put it in logs, analytics, error trackers or screenshots, and let your backend pass the response straight through without storing it.
+
+!!! warning "Freeze/unfreeze must be explicit"
+    These endpoints are `GET` requests that change the card. Trigger them only from a confirmed button press on your backend — never from a link, preview or page load.
+
 ## Status badge
 
 | `status` | Badge | Allowed actions |
@@ -45,6 +51,9 @@ Hide buttons the card's product does not support (see [capabilities](../getting-
 | `ACTIVATED` | ● Active (green) | All |
 | `FREEZED` | ❄ Frozen (blue) | Unfreeze, Show details, Withdraw |
 | `DEACTIVATED` | Closed (grey) | View history only |
+
+!!! note "Closing cards"
+    There is no API endpoint to close a card. Provide a "Request closure" action that unloads the balance and notifies Digitas, and keep the card visible as *Closure requested* until its status changes.
 
 ## Supplier payment form (commercial products)
 
