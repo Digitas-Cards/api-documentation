@@ -2,6 +2,19 @@
 
 Questions business clients ask most often when evaluating or integrating the API.
 
+## Getting started
+
+??? question "Is the API available to every account?"
+    No. Only active **Business Customer** accounts can log in through the API. One API login manages all of your cardholders, cards and wallets.
+
+??? question "What is the end-to-end flow?"
+    1. Log in with your API user (`POST /api/login`) and keep the token on your backend.
+    2. Create a cardholder: upload documents, then submit a [KYC profile](../guides/kyc.md). Store the returned `kyc_submission_id` against your customer.
+    3. Wait for approval: subscribe to the `KYC-RESULT` [webhook](../guides/webhooks.md), and poll `GET /api/kyc/profiles/{id}` as a backup.
+    4. When the profile is approved, [issue a card](../guides/issuing-cards.md) with `POST /api/cards` and that `kyc_submission_id`.
+    5. [Load the card](../guides/load-unload.md): the amount and fees are taken from your wallet in the card's currency.
+    6. Track spending through the `TRANSACTION-INFO` webhook and `GET /api/transactions`.
+
 ## Funding and money movement
 
 ??? question "How does the master account work?"
@@ -38,6 +51,25 @@ Questions business clients ask most often when evaluating or integrating the API
 
 ??? question "Why was a purchase declined?"
     Check `decline_reason` on the transaction. Common causes are an insufficient card balance (pending holds reduce the available balance), a frozen card, or merchant restrictions on the card product. Each declined attempt may carry a decline fee.
+
+??? question "Can we set spending limits on a card (per transaction, daily, monthly)?"
+    Not through the API. There is no endpoint to read or change per-transaction, daily or monthly limits. A card can only spend what has been loaded onto it, so **the loaded balance is the limit**: control spending by loading only what the cardholder may spend, and unload the rest.
+
+    Each card product also has maximums set by the card issuer (for example the maximum card balance). These are fixed per product, not per card. Ask Digitas for the values for your products.
+
+??? question "Can a cardholder send money to another card?"
+    No. There is no card-to-card or person-to-person transfer, and it cannot be built on top of the API: moving money between two cards needs a payment service that the card scheme allows for that purpose.
+
+    What you can do is move **your own** funds between your cards through the wallet: unload card A (money returns to your wallet), then load card B. Both cards must use the same wallet currency. Each load and unload is a separate operation and can carry fees.
+
+??? question "What is the virtual-image endpoint for?"
+    `GET /api/cards/virtual-image/{id}` returns the card's full number, CVV and expiry so the cardholder can see them, for example to pay online. Digitas does not store these details; they are fetched from the card issuer on each call. See [Show card number and CVV](../guides/managing-cards.md#show-card-number-and-cvv).
+
+??? question "What is the difference between `/api/wallets` and `/api/master-balance`?"
+    `/api/wallets` is the money not yet loaded onto cards. `/api/master-balance` is that plus everything on the cards linked to the wallet. See [Wallets vs master balance](../guides/wallets.md#wallets-vs-master-balance).
+
+??? question "Can we show cardholders their spending by category?"
+    Yes. Each card transaction carries a merchant category code (`mcc`) that you map to your own categories. See [Spend analytics](../guides/transactions.md#spend-analytics).
 
 ## KYC
 

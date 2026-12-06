@@ -104,6 +104,56 @@ Common `status` values: `APPROVED`, `DECLINED`, `PENDING`, `COMPLETED`, `REVERSE
 !!! warning "Rows can disappear between calls"
     Because settled authorizations are hidden, a "pending" row you saw earlier can vanish and be replaced by a settlement row with a different `id`. Link them with `authorization_id` rather than expecting the original row to change status.
 
+## Spend analytics
+
+You can build spend breakdowns (by category, merchant, country or cardholder) from this endpoint. The API returns the merchant category code (`mcc`), not a category name, so you map MCCs to categories that fit your product.
+
+**Fetch completed spend** for one currency and period (add `cards_id` for one cardholder):
+
+```
+GET /api/transactions?type=SETTLEMENT_INFO&currency_code=EUR
+    &start_date=2026-11-01 00:00:00&end_date=2026-11-30 23:59:59&page=1
+```
+
+**Starter MCC mapping:**
+
+| Category | MCCs |
+|---|---|
+| Groceries | 5411, 5422, 5441, 5451, 5499 |
+| Restaurants | 5812, 5813, 5814 |
+| Transport and fuel | 4111, 4121, 4131, 4789, 5541, 5542 |
+| Travel and hotels | 3000–3350, 3501–3999, 4511, 4722, 7011 |
+| Shopping | 5311, 5651, 5691, 5732, 5942, 5999 |
+| Digital and subscriptions | 4899, 5815–5818, 7372 |
+| Utilities and telecom | 4812, 4814, 4900 |
+| Health | 5912, 8011, 8062, 8099 |
+| Other | Anything else, or `mcc` is `null` |
+
+**Aggregate on your backend:**
+
+```js
+function spendByCategory(transactions, categoryForMcc) {
+  const totals = {};
+  for (const t of transactions) {
+    if (t.status === 'DECLINED' || t.transaction_type === 'Refund') continue;
+    const category = categoryForMcc(t.mcc);
+    totals[category] = (totals[category] || 0) + Math.abs(Number(t.amount));
+  }
+  return totals; // { Groceries: 412.5, Restaurants: 96.2, ... }
+}
+```
+
+!!! warning "Do not rely on the sign of amounts"
+    Depending on the card product, a purchase can be stored as a positive or a negative number. Use `operation_type` and `transaction_type` (`Expense`, `Refund`) for the direction, and the absolute value for the size. Subtract refunds from the category if you want net spend.
+
+!!! tip "Keep one currency per chart"
+    Totals across currencies are meaningless. Filter by `currency_code`, or convert on your side before adding.
+
+!!! tip "Use webhooks for live dashboards"
+    Each query returns at most 500 rows. For live charts, store every `TRANSACTION-INFO` webhook in your own database and run analytics there. Use this endpoint for a daily reconciliation and for backfills, in small date windows.
+
+Other views from the same data: top merchants (`merchant_name`), spend by country (`merchant_country`), spend per cardholder (`cards_id`), foreign-currency spend and FX fees (`transaction_currency` differs from `currency_code`), declines by reason (`status = DECLINED`, `decline_reason`), and fees paid (`fee`).
+
 ## Errors
 
 | Status | Message |

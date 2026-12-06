@@ -70,6 +70,8 @@ Frozen cards decline new purchases; the balance stays on the card.
 
 `GET /api/cards/virtual-image/{id}` returns sensitive card details for display to the cardholder.
 
+This is the only way to get a card's full number, CVV and expiry. Digitas does not store them: they are fetched from the card issuer on each call. Call it only when the cardholder asks to see their card details, and never store the result.
+
 ```json
 {
   "statusCode": 200,

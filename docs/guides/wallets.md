@@ -78,5 +78,25 @@ Fees appear in transactions as `fee` and in the `fee_details` breakdown (`TRANSA
   "data": [ { "id": "0197…", "currency_code": "USD", "balance": 18740.55 } ] }
 ```
 
+### Wallets vs master balance
+
+| Endpoint | `balance` means | Use it for |
+|---|---|---|
+| `GET /api/wallets` | Money still in the wallet, not yet loaded onto any card | "Available to distribute": can I load or issue cards? |
+| `GET /api/master-balance` | Wallet balance **plus** every card linked to that wallet | Your total funds with Digitas in that currency |
+
+Example in USD: the wallet holds 10,000 and three cards hold 1,500 + 800 + 200.
+
+- `/api/wallets` returns **10,000**.
+- `/api/master-balance` returns **12,500**.
+- Loading 500 onto a card lowers `/api/wallets` by 500 and leaves master balance unchanged: the money only moved inside your account.
+- Card spending lowers both.
+
+!!! warning "Do not add the two figures"
+    Master balance already contains the wallet balance. Adding `/api/wallets` to it counts the wallet twice.
+
+!!! tip "Alert on the wallet balance"
+    Watch `/api/wallets` and alert your team when it falls below a threshold, so you can arrange a top-up before card loads start failing with `402`.
+
 !!! note
     Master balance includes cards of every status, including frozen and deactivated cards that still hold a balance.
