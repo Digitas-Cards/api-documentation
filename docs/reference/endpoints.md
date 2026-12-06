@@ -39,13 +39,11 @@ All paths are relative to `$BASE_URL`. Every endpoint except login needs `Author
 | GET | `/api/cards/freeze/{id}` | [Managing cards](../guides/managing-cards.md#freeze-and-unfreeze) |
 | GET | `/api/cards/activate/{id}` | [Managing cards](../guides/managing-cards.md#freeze-and-unfreeze) |
 | GET | `/api/cards/virtual-image/{id}` | [Managing cards](../guides/managing-cards.md#show-card-number-and-cvv) |
-| POST | `/api/cards/regenerate-cvv/{id}` | [Managing cards](../guides/managing-cards.md#regenerate-cvv-commercial-virtual-products) |
 | POST | `/api/cards/update-email` | [Managing cards](../guides/managing-cards.md#update-card-email-or-phone-cardholder-verified-products) |
 | POST | `/api/cards/update-phone` | [Managing cards](../guides/managing-cards.md#update-card-email-or-phone-cardholder-verified-products) |
 | POST | `/api/cards/refresh-details` | [Managing cards](../guides/managing-cards.md#refresh-card-details-cardholder-verified-products) |
 | POST | `/api/cards/load` | [Loading and unloading](../guides/load-unload.md#load-top-up-a-card) |
 | POST | `/api/cards/unload` | [Loading and unloading](../guides/load-unload.md#unload-withdraw-from-a-card) |
-| POST / GET / PUT | `/api/cards/{id}/mobile-user` | [Mobile card users](../guides/mobile-users.md) |
 
 ## Transactions and webhooks
 

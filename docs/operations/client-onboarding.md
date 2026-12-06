@@ -19,7 +19,6 @@ Use this checklist when enabling a business client for API access. Copy it into 
 - [ ] Required services (card issuing APIs) assigned to the client.
 - [ ] One wallet per service + currency the client will use; wallet numbers generated.
 - [ ] Card BINs/products assigned to the correct wallets. A product not linked to the wallet gives `The selected BIN is not assigned to this wallet.`
-- [ ] For commercial virtual products: provider funding card configured on the BIN, otherwise `This card product is not available yet.`
 - [ ] Initial wallet top-up received and recorded.
 
 ## 3. KYC (only if any assigned product has `requires_kyc`)

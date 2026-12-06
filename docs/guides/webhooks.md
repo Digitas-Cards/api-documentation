@@ -155,7 +155,7 @@ Response `200`:
   "operation_type": "DEBIT",
   "status": "APPROVED",
   "decline_reason": null,
-  "pending_amount": 25.70,
+  "pending_amount": 0,
   "card_available_balance": 474.30,
   "card_current_balance": 500.00,
   "created_at": "2026-12-01T10:02:11.000000Z",
@@ -177,7 +177,8 @@ Response `200`:
 | `operation_type` | `DEBIT` or `CREDIT` |
 | `status` | `APPROVED` or `DECLINED` for authorizations; `COMPLETED` for settlements |
 | `decline_reason` | Text reason when declined, otherwise `null` |
-| `card_available_balance`, `card_current_balance`, `pending_amount` | Card balances after the event. Only present on some card programs. |
+| `card_available_balance`, `card_current_balance` | Card balances reported by the card issuer after the event. Only present on some card programs. |
+| `pending_amount` | Fees for this transaction that could **not** be collected because your wallet balance was too low. `0` or `null` when fees were paid. See [Fees](wallets.md#fees). |
 
 !!! warning "Optional fields"
     `mcc`, `auth_txn_id`, `pending_amount` and the card balance fields are present only on some card programs and stages. Make your parser tolerate missing keys. Amounts may arrive as numbers or numeric strings.
@@ -198,6 +199,12 @@ sequenceDiagram
 ```
 
 A cancelled authorization arrives as `transaction_type: "Reversal"` with `operation_type: "CREDIT"`. A merchant refund arrives as a settlement with `transaction_type: "Refund"`.
+
+!!! note "Reversals return money to the card, not the wallet"
+    A reversed authorization releases the held amount back to the **card's** available balance. It is not credited to your wallet. Unload the card if you want the funds back in the wallet.
+
+!!! warning "Card balances in webhooks can be slightly stale"
+    `card_available_balance` and `card_current_balance` are read from the card issuer when the event is processed. If the issuer is briefly unavailable, the event is still delivered with the last known balance and the card is refreshed shortly afterwards. For an exact figure, read the card again rather than relying on the webhook snapshot.
 
 ### 3DS-AUTHENTICATION
 

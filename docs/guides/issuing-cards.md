@@ -10,7 +10,7 @@
 | `amount` | yes | Opening balance, greater than 0, in the wallet currency |
 | `services_id` | yes | A service enabled on your account (`GET /api/services`) |
 | `currency_code` | yes | Wallet currency, e.g. `USD` |
-| `bin` | depends | `product_code` from `GET /api/card-bins`. **Required for cardholder-verified and commercial products**; ignored for prepaid products. |
+| `bin` | depends | `product_code` from `GET /api/card-bins`. **Required for cardholder-verified products**; ignored for prepaid products. |
 | `kyc_submission_id` | depends | Approved KYC profile ID. Required when the product has `requires_kyc: true`; must be omitted otherwise. |
 | `card_email` | no | Email linked to the card (used for card notifications on some products). Defaults to your account email. |
 | `expdate` | no | `YYYY-MM-DD`. Between 31 days and 4 years from today. Not supported on prepaid products. Defaults to about one year. |
@@ -96,9 +96,6 @@ curl -X POST "$BASE_URL/api/cards" \
 | 422 | `Select an approved KYC profile for this BIN.` | Send an approved profile ID |
 | 422 | `KYC profile card limit reached.` (in `errors.kyc_submission_id`) | Deactivate a card on that profile or use another profile |
 | 422 | `The expdate field must be more than 30 days and less than 4 years from today.` | Adjust `expdate` |
-| 422 | `This card product is not available yet. Please contact support.` | Product not fully set up — contact Digitas |
-| 422 | `The selected card product does not support this wallet currency.` | Use the product's currency |
-| 422 | `The card provider rejected this request. Please check the details and try again.` | Check name/email/expiry; contact support if it persists |
 | 400 | `Failed to create card` | Retry later |
 | 500 | `An error occurred while creating the card. Please try again.` | Check before retrying (see below) |
 

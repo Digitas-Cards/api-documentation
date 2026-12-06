@@ -49,7 +49,6 @@ Show the per-field messages under `errors` next to the matching form fields.
 | 402 | Insufficient balance | Ask for a smaller amount or top up the wallet |
 | 403 | Not allowed — limit reached, feature not available for this card, or account restriction | Show `message`; do not retry |
 | 404 | Not found, or not yours | Check the ID |
-| 409 | Another update to this card is in progress | Retry after a few seconds |
 | 417 | Unexpected internal error | Retry later; contact support if it persists |
 | 422 | Validation or business-rule failure | Fix the input |
 | 429 | Rate limit exceeded | Back off and retry |

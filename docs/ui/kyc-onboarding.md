@@ -56,10 +56,14 @@ flowchart LR
 | Front photo | `id_front` → upload → `id_front_file_id` |
 | Back photo | `id_back` → `id_back_file_id` (hide for passports) |
 
+!!! tip "Show the document rules on this step"
+    Before capture, tell the user the document must show their **nationality**, a **photo**, and be **unexpired**; passports need the photo and signature pages. See [Document requirements](../guides/kyc.md#document-requirements).
+
 ## Step 4 — Selfie and proof of address
 
 - Selfie camera capture → `selfie_file_id`.
-- Proof of address (utility bill, bank statement; image or PDF) → `attachment_file_id`.
+- Proof of address (utility bill, bank statement; image or PDF) → `attachment_file_id`. Tell users the address must appear in English characters.
+- Selfie: if requested, ask the user to hold their ID next to their face.
 
 !!! tip "Help users take usable photos"
     Show a frame overlay for ID capture, ask for all four corners to be visible, and warn about glare and blur before upload. Poor images are a common reason for rejection and cost a resubmission.

@@ -28,11 +28,9 @@
 | Button | Endpoint | UX notes |
 |---|---|---|
 | **Show details** | `GET /api/cards/virtual-image/{id}` | Require re-authentication (PIN/biometric). Show number/CVV for ~30 s, with copy buttons, then mask again. Do not cache. |
-| **Regenerate CVV** (commercial products) | `POST /api/cards/regenerate-cvv/{id}` | Shown instead of CVV when `cvv` is `null`. Confirm: "Your old CVV will stop working." Display the new CVV once. |
 | **Top up** | `POST /api/cards/load` | Amount sheet showing wallet available balance. Confirm step. |
 | **Withdraw** | `POST /api/cards/unload` | Max = card balance; explain pending amounts are not withdrawable. |
 | **Freeze / Unfreeze** | `GET /api/cards/freeze/{id}` / `GET /api/cards/activate/{id}` | Toggle with confirmation. Optimistic UI, revert on error. |
-| **Add to wallet** (commercial products) | `POST /api/cards/{id}/mobile-user` | Collect name, email, phone; send the `provisioning_url` to the cardholder's phone. |
 | **Edit contact** (cardholder-verified products) | `POST /api/cards/update-email`, `update-phone` | |
 
 Hide buttons the card's product does not support (see [capabilities](../getting-started/overview.md#card-product-capabilities)) rather than letting users hit a 403.

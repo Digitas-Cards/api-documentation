@@ -35,20 +35,25 @@ Card debited; wallet credited; a `CARD UNLOAD` transaction is recorded.
 !!! warning "Pending purchases are not withdrawable"
     You can only unload the card's **available** balance. Funds held by pending authorizations stay on the card until they settle or are released, so an unload of the full `balance` can fail with `Insufficient card balance.`
 
+## Refunds and reversals
+
+Money returned by a merchant (a refund) or a released hold (a reversal) goes back to the **card**, not to the wallet. To move it back to the wallet, unload the card.
+
+!!! warning "Closed cards"
+    If a refund arrives after a card has been closed, contact Digitas support to have it returned to your wallet.
+
 ## Errors
 
 | Status | Message | Fix |
 |---|---|---|
 | 404 | `Card not found.` / `Wallet not found.` | Check `cards_id` |
 | 402 | `Insufficient wallet balance.` | Top up the wallet (load) |
-| 402 / 422 | `Insufficient card balance.` | Lower the amount (unload) |
-| 409 | `Another update to this card is in progress. Please try again.` | Retry after a few seconds |
-| 422 | `The card provider rejected this request. Please check the details and try again.` | Contact support if it persists |
+| 402 | `Insufficient card balance.` | Lower the amount (unload) |
 | 500 | `An error occurred while loading/unloading the card. Please try again.` | Check balance before retrying |
 | 417 | `An internal error occurred. Please try again later.` | Check balance before retrying |
 
 !!! tip "One operation per card at a time"
-    Loads and unloads on the same card are not designed to run in parallel; some products reject concurrent changes with `409`. Queue operations per card on your side.
+    Loads and unloads on the same card are not designed to run in parallel. Queue operations per card on your side and wait for each response before sending the next.
 
 !!! warning "Avoid double moves"
     If a load or unload times out or returns 5xx, call `GET /api/customer-cards?cards_id=…` and `GET /api/transactions?cards_id=…` before retrying. The funds may already have moved.

@@ -67,6 +67,9 @@ Response `200`:
 !!! info "Wrong role looks like a wrong password"
     For security, a valid login for a user who is not enabled for API access returns the same `401 Provided Credentials are Wrong` as a bad password. If your credentials are correct and you still get this, ask Digitas to check that the user is set up as a business API user.
 
+!!! info "API logins use email and password only"
+    The web dashboard requires two-factor authentication, but API logins do not. Treat the API user's password like a production secret: store it in a secrets manager, never in code or chat, and use a dedicated API user rather than a person's dashboard login.
+
 ## Call the API
 
 ```bash

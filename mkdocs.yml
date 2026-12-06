@@ -77,6 +77,7 @@ nav:
       - Authentication: getting-started/authentication.md
       - Responses and errors: getting-started/responses-and-errors.md
       - Quickstart: getting-started/quickstart.md
+      - FAQ: getting-started/faq.md
   - API guides:
       - guides/index.md
       - Reference data: guides/reference-data.md
@@ -85,7 +86,6 @@ nav:
       - Issuing cards: guides/issuing-cards.md
       - Managing cards: guides/managing-cards.md
       - Loading and unloading: guides/load-unload.md
-      - Mobile card users: guides/mobile-users.md
       - Transactions: guides/transactions.md
       - Webhooks: guides/webhooks.md
   - UI use cases:

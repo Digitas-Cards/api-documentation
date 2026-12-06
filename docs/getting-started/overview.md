@@ -28,19 +28,18 @@ flowchart TD
 
 Card products differ in what they support. Digitas confirms the capabilities of each product during onboarding.
 
-| Capability | Prepaid products | Cardholder-verified products | Commercial virtual products |
-|---|---|---|---|
-| Currencies | EUR, GBP | Per product | Per product |
-| Requires `bin` on issue | No | Yes | Yes |
-| KYC profile required | No | When the product has `requires_kyc` | When the product has `requires_kyc` |
-| Custom expiry date | No | Yes | Yes (month precision) |
-| Load / unload | Yes | Yes | Yes |
-| Freeze / activate | Yes | Yes | Yes |
-| View card number & CVV | Yes (plus static password) | Yes | Number only — use **Regenerate CVV** |
-| Update card email / phone | — | Yes | — |
-| Refresh card details | — | Yes | — |
-| Mobile wallet (Apple Pay / Google Pay) user | — | — | Yes |
-| 3-D Secure codes by webhook | Yes | — | — |
+| Capability | Prepaid products | Cardholder-verified products |
+|---|---|---|
+| Currencies | EUR, GBP | Per product |
+| Requires `bin` on issue | No | Yes |
+| KYC profile required | No | When the product has `requires_kyc` |
+| Custom expiry date | No | Yes |
+| Load / unload | Yes | Yes |
+| Freeze / activate | Yes | Yes |
+| View card number & CVV | Yes (plus static password) | Yes |
+| Update card email / phone | — | Yes |
+| Refresh card details | — | Yes |
+| 3-D Secure codes by webhook | Yes | — |
 
 !!! warning "The API does not tell you a product's capabilities"
     `GET /api/card-bins` does not say which operations a product supports. Record the capabilities Digitas confirms for each `product_code` in your own configuration and use them to hide unsupported actions. Calling an unsupported operation returns `403` with `"This action is not available for this card."` or `"This action is only available for cards from supported services."`

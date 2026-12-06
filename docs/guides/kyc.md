@@ -23,6 +23,25 @@ stateDiagram-v2
 !!! info "Before you start"
     KYC profiles are limited per business account and the limit starts at 0. Ask Digitas to enable KYC profiles on your account. Every profile you create counts, including ones that failed to submit.
 
+## Document requirements
+
+The KYC provider checks every document against these rules. Share them with cardholders before they start.
+
+| Document | Requirements |
+|---|---|
+| Identity document (`id_type` 1–4) | Shows the holder's **nationality** and a **photo**, and is **valid (not expired)**. All three are required. For passports, include the photo page and the signature page. |
+| Proof of address | Usually only requested when the address cannot be found on a map or resolves only to a general area. Must show the address in **English (Latin) characters**, even if the rest of the document is in another language. |
+| Selfie | May be requested as a photo of the holder **holding their ID**. |
+
+!!! warning "Name must be readable in English"
+    If the ID document does not show the holder's name in Latin characters, include an accepted document that does (for example a passport). Unreadable nationality or name details are a common reason for rejection.
+
+!!! note "Review times"
+    The KYC provider aims to complete most reviews within 0–3 business days. This is a target, not a guarantee — some profiles go to manual review and take longer. Wait for the `KYC-RESULT` webhook rather than promising cardholders a time.
+
+!!! note "Required fields can change"
+    The KYC provider sometimes makes optional fields mandatory (for example `source_of_fund`, `living_country` and `street` became mandatory in July 2026). Digitas updates the API validation and these docs when this happens; watch for announcements and keep your forms in sync.
+
 ## Recommended flow
 
 1. Upload each document with `POST /api/kyc/upload-document` and keep the returned `file_id`s. *(Optional: you can also send files directly with the submit call.)*
@@ -100,6 +119,9 @@ If you send both a file and its `*_file_id`, the file wins. File IDs must come f
 
 !!! warning "Email: unique and 29 characters at most"
     Each KYC profile needs an email address that has never been used for another KYC submission, and it must be **29 characters or fewer**. Many corporate addresses are longer — check this before your users fill in the rest of the form.
+
+!!! warning "Send codes, not labels"
+    `occupation`, `source_of_fund`, `gender` and `id_type` take the **numeric codes** listed on this page. Sending a label such as `"Salary"` is rejected. Build your dropdowns from the code tables and submit the code.
 
 !!! warning "Countries must be ISO alpha-2 codes"
     `nationality`, `country_of_residence` and `living_country` accept two-letter codes only (`GB`, not `GBR`, `United Kingdom` or a numeric ID).

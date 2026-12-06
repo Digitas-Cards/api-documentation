@@ -29,8 +29,6 @@ Find the message the client is seeing, then follow the action. Ask clients for t
 | `Select an approved KYC profile for this BIN.` | Missing/unapproved/foreign KYC profile | Check the profile status |
 | `KYC profile card limit reached.` | Profile already backs its maximum active cards | Raise `card_limit` or use another profile |
 | `KYC profile is not required for the selected BIN.` | `kyc_submission_id` sent for a non-KYC product | Client removes it |
-| `This card product is not available yet. Please contact support.` | Commercial product without a configured funding card | Configure the BIN's provider card |
-| `The card provider rejected this request…` | Issuer refused (data, limits, setup) | Check application logs for the redacted provider error |
 | `An error occurred while creating the card…` (500) | Provider or internal error | Check logs; confirm whether a card was created before the client retries |
 
 !!! danger "Check for a duplicate before telling a client to retry"
@@ -44,7 +42,6 @@ Find the message the client is seeing, then follow the action. Ask clients for t
 | `This action is not available for this card.` / `…only available for cards from supported services.` | Feature not supported by the card's product | Explain product capabilities |
 | `Insufficient wallet balance.` (load) | Wallet available balance too low | Top up |
 | `Insufficient card balance.` (unload) | Card available balance too low (pending holds count) | Lower amount |
-| `Another update to this card is in progress.` (409) | Concurrent operations on one card | Retry after a few seconds; client should serialise per card |
 | Balance looks wrong | Pending authorizations, delayed sync | Check transactions; for cardholder-verified products use refresh-details |
 
 !!! note "Manual balance corrections are hidden from clients"

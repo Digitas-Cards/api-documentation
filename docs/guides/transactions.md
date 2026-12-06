@@ -95,6 +95,9 @@ Common `status` values: `APPROVED`, `DECLINED`, `PENDING`, `COMPLETED`, `REVERSE
 !!! note "Optional fields"
     `mcc`, `pending_amount` and the card balance fields are filled only for card transactions on some products. Expect `null`.
 
+!!! warning "`pending_amount` means unpaid fees"
+    `pending_amount` is **not** the amount of a pending purchase. It is the part of this transaction's fees that could not be collected because your wallet balance was too low at the time. Unpaid fees are recovered from your wallet later, typically when it is next topped up. See [Fees](wallets.md#fees).
+
 !!! tip "No double counting"
     Once a purchase settles, its authorization row is hidden from this endpoint, so each purchase appears once. Pending and declined authorizations without a settlement are still listed.
 

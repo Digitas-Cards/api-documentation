@@ -24,9 +24,7 @@ Map API responses to user-friendly messages in your backend, and keep the origin
 | `403 Card limit reached…` | "You've reached your card limit." | Contact support |
 | `403 This action is not available for this card.` | "This card doesn't support that action." | Hide the button next time |
 | `404 Card not found.` | "We couldn't find this card." | Back to list |
-| `409 Another update to this card is in progress…` | "This card is being updated. Try again in a moment." | Auto-retry once after 3 s |
 | `422` with `errors` | Inline field errors | Focus first invalid field |
-| `422 The card provider rejected this request…` | "The card issuer declined this request. Check the details or contact support." | |
 | `429` | "Too many requests — please wait a moment." | |
 | `417` / `500` | "Something went wrong on our side. Please try again." | For money movements, re-check balance before allowing retry |
 | Network timeout | "Still working…" | Re-check state; never blind-retry money movements |

@@ -87,22 +87,9 @@ Frozen cards decline new purchases; the balance stays on the card.
 |---|---|
 | Prepaid | `card_number`, `expiry_date`, `cvv`, `static_password` |
 | Cardholder-verified | `card_number`, `cvv`, `expiry_date`, `card_holder_name` |
-| Commercial virtual | `card_number`, `expiry_date`, `cvv: null`, `cvv_regeneration_available: true` |
 
 !!! danger "PCI data"
     Never store or log these values. Fetch them on demand, show them only to the authenticated cardholder, mask by default and hide again after a short time. `card_number` and `cvv` may arrive as JSON numbers — convert to strings and left-pad `cvv` to 3 digits.
-
-## Regenerate CVV (commercial virtual products)
-
-`POST /api/cards/regenerate-cvv/{id}` — issues a new CVV; **the previous CVV stops working immediately**.
-
-```json
-{ "statusCode": 200, "message": "A new CVV has been issued. The previous CVV no longer works.",
-  "data": { "cards_id": "…", "cvv": "731", "expiry_date": "2028-12" } }
-```
-
-!!! warning "The old CVV stops working immediately"
-    Subscriptions and saved checkouts that use the old CVV may start failing. Ask the cardholder to confirm, and show the new CVV once — it cannot be read again later; regenerating is the only way to get a CVV on these products.
 
 ## Update card email or phone (cardholder-verified products)
 
@@ -138,6 +125,4 @@ Use it when a card's balance looks out of date.
 | 404 | `Card not found.` |
 | 403 | `This action is not available for this card.` / `This action is only available for cards from supported services.` |
 | 403 | `This action is only available for business customers.` |
-| 409 | `Another update to this card is in progress. Please try again.` |
-| 422 | `The card provider rejected this request. Please check the details and try again.` |
 | 417 / 500 | `An internal error occurred. Please try again later.` |

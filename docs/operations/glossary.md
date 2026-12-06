@@ -15,9 +15,6 @@ Business Customer
 Card issuance fee
 :   Flat fee charged to the wallet when a card is created.
 
-Commercial virtual product
-:   Card product supporting CVV regeneration and mobile-wallet users.
-
 KYC profile
 :   A verified cardholder identity used to issue cards on KYC-required products.
 

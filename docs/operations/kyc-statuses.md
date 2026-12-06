@@ -27,6 +27,10 @@ Profiles in `draft`, `provider_rejected` and `provider_unavailable` still count 
 
 ## Common rejection causes
 
+- Nationality or ID details unreadable, or the image is unclear or cropped.
+- Name not shown in English (Latin) characters and no supporting document provided.
+- Missing `living_country` or other newly mandatory fields (provider error `Field required`).
+- `source_of_fund` sent as text instead of its numeric code (provider error `Input should be a valid integer`).
 - Name doesn't match the ID document exactly (spacing, middle names).
 - Blurry, cropped or expired ID images; missing back side for ID cards.
 - Selfie doesn't match the document photo.
