@@ -1,0 +1,120 @@
+site_name: Digitas Cards Developer Docs
+site_description: API guides, UI integration use cases and operations playbooks for Digitas Cards business clients.
+site_url: https://digitas-cards.github.io/api-documentation/
+repo_url: https://github.com/Digitas-Cards/api-documentation
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; Digitas Cards · Media Card Solutions
+
+theme:
+  name: material
+  language: en
+  logo: assets/images/logo-white.png
+  favicon: assets/images/favicon.png
+  font:
+    text: Inter
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - getting-started/index.md
+      - Platform overview: getting-started/overview.md
+      - Authentication: getting-started/authentication.md
+      - Responses and errors: getting-started/responses-and-errors.md
+      - Quickstart: getting-started/quickstart.md
+  - API guides:
+      - guides/index.md
+      - Reference data: guides/reference-data.md
+      - Wallets and balances: guides/wallets.md
+      - KYC profiles: guides/kyc.md
+      - Issuing cards: guides/issuing-cards.md
+      - Managing cards: guides/managing-cards.md
+      - Loading and unloading: guides/load-unload.md
+      - Supplier payments: guides/supplier-payments.md
+      - Mobile card users: guides/mobile-users.md
+      - Transactions: guides/transactions.md
+      - Webhooks: guides/webhooks.md
+  - UI use cases:
+      - ui/index.md
+      - Architecture and security: ui/architecture.md
+      - Cardholder onboarding (KYC): ui/kyc-onboarding.md
+      - Card issuance flow: ui/card-issuance.md
+      - Card management screen: ui/card-management.md
+      - Wallet dashboard: ui/wallet-dashboard.md
+      - Transaction history: ui/transaction-history.md
+      - Real-time updates: ui/real-time-updates.md
+      - Error and empty states: ui/error-states.md
+  - Operations:
+      - operations/index.md
+      - Client onboarding checklist: operations/client-onboarding.md
+      - Troubleshooting: operations/troubleshooting.md
+      - KYC status handling: operations/kyc-statuses.md
+      - Webhook delivery issues: operations/webhook-support.md
+      - Glossary: operations/glossary.md
+  - API reference:
+      - reference/index.md
+      - Endpoint index: reference/endpoints.md
+      - OpenAPI explorer: reference/openapi.md
+
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
+
+extra_css:
+  - assets/extra.css

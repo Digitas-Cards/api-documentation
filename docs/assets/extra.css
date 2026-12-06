@@ -1,0 +1,108 @@
+/* Digitas Cards brand theme for Material for MkDocs */
+
+:root {
+  --dc-purple: #66376f;
+  --dc-navy: #2b315c;
+  --dc-indigo: #364182;
+  --dc-blue: #004fc1;
+  --dc-blue-dark: #0246aa;
+  --dc-ink: #152538;
+  /* Logo mark colours, used for the accent stripe */
+  --dc-stripe: linear-gradient(90deg, #fcbf3f 0%, #f7883a 16%, #e84439 32%, #e9558f 48%, #b2479a 62%, #5b3f98 76%, #3c4ba0 88%, #0b9bdb 100%);
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--dc-navy);
+  --md-primary-fg-color--light: var(--dc-indigo);
+  --md-primary-fg-color--dark: var(--dc-ink);
+  --md-primary-bg-color: #ffffff;
+  --md-accent-fg-color: var(--dc-blue);
+  --md-accent-fg-color--transparent: rgba(0, 79, 193, 0.1);
+  --md-typeset-a-color: var(--dc-blue);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 230;
+  --md-default-bg-color: #11192a;
+  --md-primary-fg-color: var(--dc-navy);
+  --md-primary-fg-color--light: var(--dc-indigo);
+  --md-primary-fg-color--dark: var(--dc-ink);
+  --md-accent-fg-color: #5c9bff;
+  --md-accent-fg-color--transparent: rgba(92, 155, 255, 0.12);
+  --md-typeset-a-color: #7fb0ff;
+}
+
+/* Header: hero gradient from digitascards.com, with the logo stripe underneath */
+.md-header {
+  background: linear-gradient(90deg, var(--dc-purple), var(--dc-navy) 55%, var(--dc-indigo));
+}
+.md-header::after {
+  content: "";
+  display: block;
+  height: 3px;
+  background: var(--dc-stripe);
+}
+.md-tabs {
+  background: var(--dc-ink);
+}
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 1.9rem;
+  width: auto;
+}
+.md-nav__button.md-logo img {
+  height: 2.4rem;
+  width: auto;
+}
+
+/* Headings and typography */
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.md-typeset h2 {
+  font-weight: 650;
+}
+[data-md-color-scheme="default"] .md-typeset h1,
+[data-md-color-scheme="default"] .md-typeset h2 {
+  color: var(--dc-ink);
+}
+
+/* Home page cards */
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid > .card {
+  border-radius: 10px;
+  border-top: 3px solid transparent;
+  border-image: var(--dc-stripe) 1;
+  border-image-slice: 1 0 0 0;
+}
+.md-typeset .grid.cards > ul > li:hover {
+  box-shadow: 0 6px 24px rgba(43, 49, 92, 0.18);
+}
+
+/* Tables: navy header row */
+.md-typeset table:not([class]) th {
+  background: var(--dc-navy);
+  color: #fff;
+}
+
+/* Buttons */
+.md-typeset .md-button--primary {
+  background: var(--dc-blue);
+  border-color: var(--dc-blue);
+}
+
+/* Footer */
+.md-footer,
+.md-footer-meta {
+  background: var(--dc-ink);
+}
+
+/* OpenAPI explorer keeps a light surface in both schemes */
+#redoc-container {
+  background: #fff;
+  color: #333;
+  border-radius: 8px;
+  overflow: hidden;
+}
