@@ -74,6 +74,7 @@ nav:
   - Getting started:
       - getting-started/index.md
       - Platform overview: getting-started/overview.md
+      - Use-case diagrams: getting-started/use-cases.md
       - Authentication: getting-started/authentication.md
       - Responses and errors: getting-started/responses-and-errors.md
       - Quickstart: getting-started/quickstart.md

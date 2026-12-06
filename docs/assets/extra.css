@@ -106,3 +106,49 @@
   border-radius: 8px;
   overflow: hidden;
 }
+
+/* Use-case diagram legend */
+.dc-legend {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  margin: 0 0.25em 0.25em 0;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  border: 1.5px solid;
+  color: var(--md-default-fg-color);
+}
+.dc-legend--api { background: var(--md-mermaid-node-bg-color); border-color: var(--md-mermaid-node-fg-color); }
+.dc-legend--async { background: #f7883a33; border-color: #f7883a; border-style: dashed; }
+.dc-legend--ok { background: #1e8e3e33; border-color: #1e8e3e; }
+.dc-legend--stop { background: #e8443933; border-color: #e84439; }
+
+/* Brand colours for Mermaid diagrams (Material reads these variables) */
+[data-md-color-scheme="default"] {
+  --md-mermaid-node-bg-color: #eef0fb;
+  --md-mermaid-node-fg-color: #364182;
+  --md-mermaid-edge-color: #2b315c;
+  --md-mermaid-label-fg-color: #152538;
+  --md-mermaid-sequence-actor-bg-color: #eef0fb;
+  --md-mermaid-sequence-actor-border-color: #364182;
+  --md-mermaid-sequence-note-bg-color: #fff4e5;
+  --md-mermaid-sequence-note-border-color: #f7883a;
+}
+[data-md-color-scheme="slate"] {
+  --md-mermaid-node-bg-color: #232c4f;
+  --md-mermaid-node-fg-color: #7fb0ff;
+  --md-mermaid-edge-color: #9fb4ff;
+  --md-mermaid-label-fg-color: #e6ebff;
+  --md-mermaid-sequence-actor-bg-color: #232c4f;
+  --md-mermaid-sequence-actor-border-color: #7fb0ff;
+  --md-mermaid-sequence-note-bg-color: #3a2f22;
+  --md-mermaid-sequence-note-border-color: #f7883a;
+}
+
+/* Give diagrams room and a card-like frame */
+.md-typeset .mermaid {
+  margin: 1.2em 0;
+  padding: 1em;
+  border-radius: 0.6rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  overflow-x: auto;
+}
