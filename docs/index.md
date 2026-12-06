@@ -1,6 +1,6 @@
 # Digitas Cards Developer Docs
 
-Digitas Cards lets businesses issue and manage virtual payment cards for their own customers, staff or suppliers, funded from wallets held with Digitas.
+Digitas Cards lets businesses issue and manage virtual payment cards for their own customers or staff, funded from wallets held with Digitas.
 
 These docs are written for three audiences:
 
@@ -48,7 +48,6 @@ These docs are written for three audiences:
 | Top up or withdraw from a card | `POST /api/cards/load`, `POST /api/cards/unload` |
 | Freeze / unfreeze a card from your app | `GET /api/cards/freeze/{id}`, `GET /api/cards/activate/{id}` |
 | Show card details securely | `GET /api/cards/virtual-image/{id}` |
-| Pay a supplier directly from a card | `POST /api/cards/{id}/payments` |
 | Show balances and statements | `GET /api/wallets`, `GET /api/master-balance`, `GET /api/transactions` |
 | React to card activity in real time | `POST /api/webhooks` |
 

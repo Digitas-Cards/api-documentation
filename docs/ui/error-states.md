@@ -33,7 +33,7 @@ Map API responses to user-friendly messages in your backend, and keep the origin
 
 ## Money-movement safety
 
-For loads, unloads, card creation and payments, after any 5xx/timeout:
+For loads, unloads and card creation, after any 5xx/timeout:
 
 1. Disable the action.
 2. Re-read the card (`GET /api/customer-cards?cards_id=…`) and recent transactions.

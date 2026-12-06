@@ -34,7 +34,7 @@ Find the message the client is seeing, then follow the action. Ask clients for t
 | `An error occurred while creating the card…` (500) | Provider or internal error | Check logs; confirm whether a card was created before the client retries |
 
 !!! danger "Check for a duplicate before telling a client to retry"
-    After a `500` on card creation, load, unload or payment, confirm in the admin panel whether the card or transaction exists before advising a retry. A blind retry can issue a second card or move funds twice.
+    After a `500` on card creation, load or unload, confirm in the admin panel whether the card or transaction exists before advising a retry. A blind retry can issue a second card or move funds twice.
 
 ## Card operations
 
@@ -43,9 +43,8 @@ Find the message the client is seeing, then follow the action. Ask clients for t
 | `Card not found.` | Wrong ID or card belongs to another account | Verify card ownership |
 | `This action is not available for this card.` / `…only available for cards from supported services.` | Feature not supported by the card's product | Explain product capabilities |
 | `Insufficient wallet balance.` (load) | Wallet available balance too low | Top up |
-| `Insufficient card balance.` (unload/payment) | Card available balance too low (pending holds count) | Lower amount |
+| `Insufficient card balance.` (unload) | Card available balance too low (pending holds count) | Lower amount |
 | `Another update to this card is in progress.` (409) | Concurrent operations on one card | Retry after a few seconds; client should serialise per card |
-| `The card must be active to make a payment.` | Card frozen or closed | Unfreeze |
 | Balance looks wrong | Pending authorizations, delayed sync | Check transactions; for cardholder-verified products use refresh-details |
 
 !!! note "Manual balance corrections are hidden from clients"

@@ -49,7 +49,7 @@ See [Authentication](../getting-started/authentication.md).
 
 ## Money movements
 
-Loads, unloads and supplier payments move real funds.
+Card issuance, loads and unloads move real funds.
 
 - Ask for an explicit confirmation step in the UI showing amount, currency, fee (where known) and destination.
 - Disable the submit button after the first tap, and send each operation from your backend **once**. If a request times out, check the card balance or transactions before retrying, so you do not move funds twice.

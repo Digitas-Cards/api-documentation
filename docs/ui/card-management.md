@@ -33,7 +33,6 @@
 | **Withdraw** | `POST /api/cards/unload` | Max = card balance; explain pending amounts are not withdrawable. |
 | **Freeze / Unfreeze** | `GET /api/cards/freeze/{id}` / `GET /api/cards/activate/{id}` | Toggle with confirmation. Optimistic UI, revert on error. |
 | **Add to wallet** (commercial products) | `POST /api/cards/{id}/mobile-user` | Collect name, email, phone; send the `provisioning_url` to the cardholder's phone. |
-| **Pay supplier** (commercial products) | `POST /api/cards/{id}/payments` | See below |
 | **Edit contact** (cardholder-verified products) | `POST /api/cards/update-email`, `update-phone` | |
 
 Hide buttons the card's product does not support (see [capabilities](../getting-started/overview.md#card-product-capabilities)) rather than letting users hit a 403.
@@ -54,7 +53,3 @@ Hide buttons the card's product does not support (see [capabilities](../getting-
 
 !!! note "Closing cards"
     There is no API endpoint to close a card. Provide a "Request closure" action that unloads the balance and notifies Digitas, and keep the card visible as *Closure requested* until its status changes.
-
-## Supplier payment form (commercial products)
-
-Fields: Supplier name\*, Supplier email, Supplier reference, Amount\*, Pay on (date ≥ today), Invoice / note (140 chars). After submit, show a payment card with status `SUBMITTED` and poll `GET /api/payments/{id}` from your backend (every few minutes) until `SETTLED`, `DECLINED`, `REJECTED` or `FAILED`.

@@ -39,7 +39,6 @@ Card products differ in what they support. Digitas confirms the capabilities of 
 | View card number & CVV | Yes (plus static password) | Yes | Number only — use **Regenerate CVV** |
 | Update card email / phone | — | Yes | — |
 | Refresh card details | — | Yes | — |
-| Supplier payments | — | — | Yes |
 | Mobile wallet (Apple Pay / Google Pay) user | — | — | Yes |
 | 3-D Secure codes by webhook | Yes | — | — |
 

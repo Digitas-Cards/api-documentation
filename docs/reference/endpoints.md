@@ -45,8 +45,6 @@ All paths are relative to `$BASE_URL`. Every endpoint except login needs `Author
 | POST | `/api/cards/refresh-details` | [Managing cards](../guides/managing-cards.md#refresh-card-details-cardholder-verified-products) |
 | POST | `/api/cards/load` | [Loading and unloading](../guides/load-unload.md#load-top-up-a-card) |
 | POST | `/api/cards/unload` | [Loading and unloading](../guides/load-unload.md#unload-withdraw-from-a-card) |
-| POST | `/api/cards/{id}/payments` | [Supplier payments](../guides/supplier-payments.md) |
-| GET | `/api/payments/{id}` | [Supplier payments](../guides/supplier-payments.md#track-a-payment) |
 | POST / GET / PUT | `/api/cards/{id}/mobile-user` | [Mobile card users](../guides/mobile-users.md) |
 
 ## Transactions and webhooks

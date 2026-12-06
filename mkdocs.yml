@@ -85,7 +85,6 @@ nav:
       - Issuing cards: guides/issuing-cards.md
       - Managing cards: guides/managing-cards.md
       - Loading and unloading: guides/load-unload.md
-      - Supplier payments: guides/supplier-payments.md
       - Mobile card users: guides/mobile-users.md
       - Transactions: guides/transactions.md
       - Webhooks: guides/webhooks.md
