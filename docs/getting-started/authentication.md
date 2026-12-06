@@ -78,8 +78,8 @@ curl "$BASE_URL/api/wallets" \
   -H "Accept: application/json"
 ```
 
-!!! warning "Always send `Accept: application/json`"
-    Without it, some validation errors are returned as a redirect instead of a JSON `422`.
+!!! tip "Send `Accept: application/json`"
+    API errors are always returned as JSON, but sending the header is still good practice.
 
 ## Refresh a token
 

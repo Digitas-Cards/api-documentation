@@ -36,8 +36,8 @@ Show the per-field messages under `errors` next to the matching form fields.
 !!! warning "Two different 422 shapes"
     Business-rule failures that are also `422` (for example `"The selected BIN is not assigned to this wallet."`) use the normal envelope with `statusCode` and `message` instead. Handle both: if the body has `errors`, it is field validation; otherwise read `message`.
 
-!!! danger "Send `Accept: application/json` on every request"
-    Without this header, a validation failure can come back as an HTTP `302` redirect to an HTML page instead of a JSON `422`. Most HTTP clients will follow the redirect and you will see a confusing `200` HTML response.
+!!! tip "Errors are always JSON"
+    Every `/api` error, including validation failures, is returned as JSON. Sending `Accept: application/json` is still recommended.
 
 ## Status codes
 

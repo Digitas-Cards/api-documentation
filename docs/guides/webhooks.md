@@ -12,16 +12,90 @@ Webhooks let Digitas push events to your server as they happen, so you do not ha
 
 You register **one URL per event type**. Registering the same event again replaces its URL.
 
-!!! tip "Tell events apart by URL"
-    `TRANSACTION-INFO` and `3DS-AUTHENTICATION` payloads do not include an event name, so register a different path for each event, for example `/webhooks/digitas/transactions` and `/webhooks/digitas/3ds`.
+!!! tip "Tell events apart with the `X-Digitas-Event` header"
+    `TRANSACTION-INFO` and `3DS-AUTHENTICATION` bodies do not include an event name. Every delivery carries the event in the `X-Digitas-Event` header, so one endpoint can receive all three events.
 
 ## Securing your endpoint
 
-Webhook requests are plain HTTPS `POST` requests with a JSON body. They are **not signed**, so protect your receiver as follows:
+Every webhook is an HTTPS `POST` with a JSON body, **signed** with a secret that belongs to that webhook registration. Verify the signature on every request and reject anything that fails.
 
-- [x] Use an `https://` URL. Never register a plain `http://` URL.
-- [x] Include a long, random secret in the path or query string (for example `/webhooks/digitas/9f3c…`) and reject requests that do not match it.
-- [x] Before taking an irreversible action (for example releasing goods), confirm the event by calling the API — `GET /api/transactions` or `GET /api/kyc/profiles/{id}`.
+### Delivery headers
+
+| Header | Value |
+|---|---|
+| `X-Digitas-Event` | `TRANSACTION-INFO`, `3DS-AUTHENTICATION` or `KYC-RESULT` |
+| `X-Digitas-Webhook-Id` | Unique ID for this delivery attempt |
+| `X-Digitas-Timestamp` | Unix time (seconds) when the attempt was signed |
+| `X-Digitas-Signature` | `v1=` followed by the hex HMAC-SHA256 of `{timestamp}.{raw body}`, keyed with your signing secret |
+
+### Verify a signature
+
+1. Read the **raw request body** exactly as received. Do not parse and re-serialize the JSON first: any change to spacing or escaping breaks the signature.
+2. Build the signed string: the `X-Digitas-Timestamp` value, a dot, then the raw body.
+3. Compute HMAC-SHA256 of that string with your signing secret, as lowercase hex, and prefix `v1=`.
+4. Compare it with `X-Digitas-Signature` using a constant-time comparison.
+5. Reject the request if the timestamp is more than 5 minutes away from your clock.
+
+=== "Node.js"
+
+    ```js
+    import crypto from 'node:crypto';
+
+    // rawBody must be the unparsed body, e.g. express.raw({ type: 'application/json' })
+    function isValidDigitasWebhook(rawBody, headers, secret) {
+      const timestamp = headers['x-digitas-timestamp'];
+      const signature = headers['x-digitas-signature'] || '';
+      if (!timestamp || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+
+      const expected = 'v1=' + crypto
+        .createHmac('sha256', secret)
+        .update(`${timestamp}.${rawBody}`)
+        .digest('hex');
+
+      return signature.length === expected.length
+        && crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+    }
+    ```
+
+=== "PHP"
+
+    ```php
+    function isValidDigitasWebhook(string $rawBody, string $timestamp, string $signature, string $secret): bool
+    {
+        if (abs(time() - (int) $timestamp) > 300) {
+            return false;
+        }
+
+        $expected = 'v1='.hash_hmac('sha256', $timestamp.'.'.$rawBody, $secret);
+
+        return hash_equals($expected, $signature);
+    }
+
+    // $rawBody = file_get_contents('php://input');
+    ```
+
+=== "Python"
+
+    ```python
+    import hashlib, hmac, time
+
+    def is_valid_digitas_webhook(raw_body: bytes, timestamp: str, signature: str, secret: str) -> bool:
+        if abs(time.time() - int(timestamp)) > 300:
+            return False
+        signed = timestamp.encode() + b"." + raw_body
+        expected = "v1=" + hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+        return hmac.compare_digest(expected, signature)
+    ```
+
+!!! note "Retries are signed again"
+    Each retry gets a new `X-Digitas-Webhook-Id`, a new timestamp and a new signature, while the body stays the same. Use the body's IDs, not the delivery ID, to de-duplicate.
+
+!!! warning "Keep the signing secret on your server"
+    Store it like a password, in a secrets manager. If it leaks, [rotate it](#rotate-the-signing-secret).
+
+Also:
+
+- [x] Before taking an irreversible action (for example releasing goods), you can still confirm the event through the API: `GET /api/transactions` or `GET /api/kyc/profiles/{id}`.
 - [x] Treat `3DS-AUTHENTICATION` payloads as secrets: they contain a one-time code. Do not log them in plain text, and only show them to the authenticated cardholder.
 
 ## Register a webhook
@@ -30,15 +104,16 @@ Webhook requests are plain HTTPS `POST` requests with a JSON body. They are **no
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `url` | string (URL) | yes | Your HTTPS endpoint |
+| `url` | string (URL) | yes | Your endpoint. Must start with `https://`; max 255 characters. |
 | `event` | string | yes | `TRANSACTION-INFO`, `3DS-AUTHENTICATION` or `KYC-RESULT` |
+| `rotate_secret` | boolean | no | `true` replaces the signing secret of an existing registration |
 
 ```bash
 curl -X POST "$BASE_URL/api/webhooks" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"url":"https://example.com/webhooks/digitas/tx/9f3c1e7a","event":"TRANSACTION-INFO"}'
+  -d '{"url":"https://example.com/webhooks/digitas","event":"TRANSACTION-INFO"}'
 ```
 
 Response `200`:
@@ -48,8 +123,9 @@ Response `200`:
   "message": "Webhook registered",
   "data": {
     "id": "0b6f1c1e-…",
-    "url": "https://example.com/webhooks/digitas/tx/9f3c1e7a",
+    "url": "https://example.com/webhooks/digitas",
     "event": "TRANSACTION-INFO",
+    "signing_secret": "whsec_…",
     "created_at": "2026-12-01T10:00:00.000000Z",
     "updated_at": "2026-12-01T10:00:00.000000Z"
   }
@@ -58,6 +134,21 @@ Response `200`:
 
 !!! note "Different response shape"
     This response does not include `statusCode`. Rely on the HTTP status.
+
+!!! warning "Save `signing_secret`"
+    The signing secret is returned only by this endpoint, never by `GET /api/webhooks`. Store it in your secrets manager. Each event registration has its own secret.
+
+!!! note "Getting the secret again"
+    Calling `POST /api/webhooks` again for the same event, without `rotate_secret`, returns the **same** secret. Use this to read the secret of a webhook registered before signing was introduced.
+
+A URL that is not `https://` is rejected with `422` and `The url field must be a valid https URL.`
+
+### Rotate the signing secret
+
+Send `POST /api/webhooks` for the same event with `"rotate_secret": true`. The response contains the new secret.
+
+!!! danger "Rotation takes effect immediately"
+    The old secret stops being used at once, and there is no overlap period. Deploy the new secret to your receiver straight away; until then, deliveries will fail your verification. If you rotate, briefly accept either secret on your side while you deploy.
 
 !!! warning "One URL per event"
     Registering an event that is already registered **replaces** its URL straight away. If you run several environments or systems, they cannot each register their own URL for the same event on the same Digitas account — fan the events out from one receiver instead.
@@ -71,10 +162,12 @@ Response `200`:
   "statusCode": 200,
   "message": "List of services",
   "data": [
-    { "id": "0b6f1c1e-…", "url": "https://example.com/webhooks/digitas/tx/9f3c1e7a", "event": "TRANSACTION-INFO" }
+    { "id": "0b6f1c1e-…", "url": "https://example.com/webhooks/digitas", "event": "TRANSACTION-INFO" }
   ]
 }
 ```
+
+The list never includes the signing secret.
 
 `DELETE /api/webhooks/{id}` removes one. It returns `200 "Webhook deleted successfully"`, or `404 "Webhook not found"` if the ID is not yours.
 
@@ -123,7 +216,7 @@ Response `200`:
 !!! warning "Respond within 30 seconds"
     Slow receivers cause timeouts, which count as failures and trigger duplicate deliveries. Acknowledge first, process later.
 
-**Recommended receiver pattern:** check the URL secret, store the raw body, return `200` immediately, then process it asynchronously. Make the processing idempotent:
+**Recommended receiver pattern:** verify the signature, store the raw body, return `200` immediately, then process it asynchronously. Make the processing idempotent:
 
 - Transactions: upsert by `id`. If you already hold that `id`, keep the record with the newest `updated_at`.
 - KYC: upsert by `kyc_submission_id`.
@@ -257,7 +350,7 @@ Show `verification_code` to the cardholder (for example as a push notification) 
 
 ## Delivery logs
 
-`GET /api/webhook-logs` returns the payloads that were sent to you, newest first. Use it to replay events you missed.
+`GET /api/webhook-logs` returns the payloads that were sent to your endpoints, newest first. Use it to replay events you missed.
 
 | Query parameter | Type | Notes |
 |---|---|---|

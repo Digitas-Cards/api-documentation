@@ -182,7 +182,7 @@ Success `200` — `"KYC profile submitted successfully."` with the profile in `d
 ## Read profiles
 
 - `GET /api/kyc/profiles` — all profiles, newest first, each with `active_cards_count`.
-- `GET /api/kyc/profiles/{id}` — one profile with its linked cards. `404 "KYC profile not found."` if it is not yours.
+- `GET /api/kyc/profiles/{id}` — one profile with its linked cards. `404 "KYC profile not found."` if it is not yours. Each linked card has only `id`, `name`, `product_code`, `currency`, `status` and `created_at`; use [`GET /api/customer-cards`](managing-cards.md#list-cards) for full card details.
 - `GET /api/kyc/profiles/{id}/documents/{document}` — downloads a stored document (`id-front`, `id-back`, `selfie`, `proof-of-address`). The `document_urls` object on a profile lists the available links.
 
 !!! note "Document downloads return the file, not JSON"

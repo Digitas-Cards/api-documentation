@@ -88,4 +88,7 @@ Questions business clients ask most often when evaluating or integrating the API
     No. API logins use email and password; the web dashboard requires 2FA. Keep API credentials in a secrets manager and use a dedicated API user.
 
 ??? question "How do we verify webhooks come from Digitas?"
-    Webhooks are not signed. Use an HTTPS URL with a long random secret in the path, and confirm important events through the API before acting on them. See [Securing your endpoint](../guides/webhooks.md#securing-your-endpoint).
+    Every webhook is signed. Check the `X-Digitas-Signature` header with the signing secret returned when you registered the webhook. See [Verify a signature](../guides/webhooks.md#verify-a-signature).
+
+??? question "We registered webhooks before signing was added. How do we get the secret?"
+    Call `POST /api/webhooks` again with the same `event` and `url`. The response includes the webhook's `signing_secret`; your registration and URL do not change.

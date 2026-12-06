@@ -36,10 +36,8 @@ Use this checklist when enabling a business client for API access. Copy it into 
 !!! danger "Never send credentials in plain text"
     Do not email or chat passwords or tokens. Use the password-reset link flow so the client sets the password themselves.
 - [ ] Client has read [Architecture and security](../ui/architecture.md) — no credentials in front ends.
-- [ ] Webhook URLs registered for the events they need (`GET /api/webhooks` shows them), using `https://` and an unguessable path.
-
-!!! warning "Webhooks are unsigned"
-    Clients cannot verify that a webhook came from Digitas. Make sure they use HTTPS with a secret in the URL and confirm important events through the API. Point them to [Securing your endpoint](../guides/webhooks.md#securing-your-endpoint).
+- [ ] Webhook URLs registered for the events they need (`GET /api/webhooks` shows them), using `https://`.
+- [ ] Client stores each webhook's `signing_secret` and verifies `X-Digitas-Signature` on every delivery. Point them to [Verify a signature](../guides/webhooks.md#verify-a-signature).
 - [ ] `POST /api/webhooks/test` returns `status: ok` for each URL.
 - [ ] Client confirms which product capabilities they will use (see [capabilities table](../getting-started/overview.md#card-product-capabilities)).
 

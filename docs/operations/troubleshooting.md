@@ -15,7 +15,6 @@ Find the message the client is seeing, then follow the action. Ask clients for t
 | `Token is no longer valid.` | Password or 2FA was reset by an admin, or the user disabled 2FA | Client logs in again |
 | `Token has expired.` | Token older than its lifetime (60 min default) | Client should refresh or log in |
 | `Too Many Attempts.` (429) | > 5 logins per minute | Client must cache and reuse tokens |
-| Client gets an HTML page / redirect instead of JSON | Missing `Accept: application/json` header | Add the header |
 
 ## Card issuance
 
