@@ -27,12 +27,12 @@
                                     "email": {
                                         "type": "string",
                                         "format": "email",
-                                        "example": "bussinessclient@gmail.com"
+                                        "example": "you@example.com"
                                     },
                                     "password": {
                                         "type": "string",
                                         "format": "password",
-                                        "example": "12345678"
+                                        "example": "your-password"
                                     }
                                 },
                                 "type": "object"
@@ -59,11 +59,11 @@
                                             "properties": {
                                                 "token": {
                                                     "type": "string",
-                                                    "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvYXBpL2xvZ2luIiwiaWF0IjoxNzQ4ODU2NTYzLCJleHAiOjE3NDg4NjAxNjMsIm5iZiI6MTc0ODg1NjU2MywianRpIjoiS2VBbG9yQ2VTWVJuN2p0SCIsInN1YiI6IjAxOTZmNDFmLTM1MGYtNzFhZC04ZjU4LWY4NTRmNmJjN2RiNiIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.Gzm1_o6Plc9uCPlwOOZOdqz1CS1j3YTfqV_BcfJmfto"
+                                                    "example": "<jwt-token>"
                                                 },
                                                 "id": {
                                                     "type": "string",
-                                                    "example": "0196f41f-350f-71ad-8f58-f854f6bc7db6"
+                                                    "example": "00000000-0000-7000-8000-000000000001"
                                                 },
                                                 "name": {
                                                     "type": "string",
@@ -72,7 +72,7 @@
                                                 "email": {
                                                     "type": "string",
                                                     "format": "email",
-                                                    "example": "bussinessclient@gmail.com"
+                                                    "example": "you@example.com"
                                                 },
                                                 "address": {
                                                     "type": "string",
@@ -99,7 +99,7 @@
                                                             },
                                                             "users_id": {
                                                                 "type": "string",
-                                                                "example": "0196f41f-350f-71ad-8f58-f854f6bc7db6"
+                                                                "example": "00000000-0000-7000-8000-000000000001"
                                                             },
                                                             "wallet_no": {
                                                                 "type": "string",
